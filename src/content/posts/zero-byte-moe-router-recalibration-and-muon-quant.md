@@ -15,7 +15,7 @@ tldr:
   - "Move #2A (Falsifies Track 10A-c): On frozen 24E pools, even a 12.9K-param flat_lora_r3 router beats Track 10A-c's 16.4K Switchboard on all 4 domains; freezing the 12 English rows (flat_spec12_router) cuts 3-specialist KLD by -45.8%."
   - "Move #4 (HARD NO-GO): At matched 3.50/4.50 bpw, per-expert hot=INT4/6 + cold=INT2 collapses generalist WikiText-2 KLD by 2.1x-3.3x even under an oracle (winning only on concentrated Code)."
   - "Move #2B (180-Degree Quantization Sign Flip): Across both 45M dense (matched loss) and 185M MoE models, AdamW beats Muon 2.4x-3.5x on weight-only W2/W3/W4A16 (due to Muon's flat high-erank spectra), while Muon beats AdamW on per-token W16A4 and W4A4 (-17% to -34% KLD on 45M/185M bases) by collapsing residual kurtosis 12.7x-240x."
-  - "Scale-up verification in progress: 1.4B / 100B-1T-token OSP-1.4B (Adam vs. Muon) and Qwen4-35B-A3B Move #1 router recalibration checks are currently underway."
+  - "Scale-up verification completed: 1.4B / 100B-1T-token OSP-1.4B confirmed the 180-degree Adam vs. Muon flip and --imatrix blinding (see follow-up post), while Move #1 saturated cleanly to null on Unsloth's dynamic 256E Qwen4-35B-A3B."
 ---
 
 ## 1. Bridging Two Research Tracks
@@ -119,7 +119,7 @@ Look how cleanly this connects back to Part C's `48/48` Hadamard `R1` failure:
 2. **Why Muon crushes AdamW on per-token `W16A4` and `W4A4` (`-17%` to `-34%` KLD):** When activations are quantized per-token (`FP4`/`INT4` tensor cores), dynamic range is completely dominated by AdamW's heavy-tailed residual spikes (kurtosis `12.7–14.6`). Muon's near-Gaussian residual stream (`0.065–1.00` kurtosis) eliminates activation clipping and dynamic-range waste, flipping the winner `180°`!
 3. **Why Muon cartridges on a frozen AdamW base lose *both* ways:** When you bolt a Muon-trained cartridge onto a frozen AdamW base, the cartridge inherits AdamW's spiky activations (losing the `A4` advantage) while paying Muon's `3.1x` weight-only `erank` penalty. Optimizer geometry must match the deployment quantizer: **AdamW (or low-erank weights) for weight-only `llama.cpp` GGUFs; Muon + untied Muon `lm_head` for `W4A4`/`FP4` activation-quantized serving.**
 
-> **Scale-Up Verification In Progress:** These `W2A16` vs. `W4A4` sign-flip results are currently measured at `45M` dense and `185M` MoE scale (PyTorch fake-quant), and Move #1 is verified at `7B` (`OLMoE-1B-7B`). Direct scale-up verification on public **`1.4B / 100B–1T`-token `dmis-lab/OSP-1.4B`** checkpoints (matched Adam vs. Muon through real `llama.cpp` `Q2_K / Q3_K_S / IQ3_S / Q4_K_M` + `--imatrix` + `W4A4`) and **`Qwen4-35B-A3B` Move #1 router recalibration** is currently in progress and will be published in a follow-up post once complete.
+> **Scale-Up Verification Completed:** Follow-up validation on public **`1.4B / 100B–1T`-token `dmis-lab/OSP-1.4B`** checkpoints in real `llama.cpp` **confirmed** the 180° Adam vs. Muon sign flip and uncovered `--imatrix` blinding (`4.4×–38×`) — read the full results in [Why Muon Breaks Weight-Only GGUFs (and Crushes W4A4)](/posts/muon-quantization-flip/). Separately, Move #1 router recalibration on Unsloth's dynamic 256-expert `Qwen4-35B-A3B` (`UD-Q2_K_XL` `+0.22% / +1.42%`, `UD-IQ3_S` `-0.59% / -0.37%`) cleanly saturated to null, bounding Move #1's win to uncalibrated uniform low-bit MoE quants like `OLMoE-1B-7B`.
 
 ---
 
@@ -130,10 +130,10 @@ Look how cleanly this connects back to Part C's `48/48` Hadamard `R1` failure:
 | **Move #1** | Zero-byte `ffn_gate_inp` recalibration improves `OLMoE-1B-7B` in `llama.cpp` | Folded `r=16` wins `4/4` (`Q2_K -4.11%/-6.27%`; `IQ3_S -2.19%/-1.60%`), `0` bytes, `0.0 ms` | **GO — Verified in `llama.cpp`** |
 | **Move #2A** | Track 10A-c `16.4K` Switchboard beats flat-router gradient controls | `flat_lora_r3` (`12.9K`) beats 10A-c `4/4`; `flat_spec12_router` cuts 3-spec KLD `-45.8%` | **Falsified (Flat wins accuracy)** |
 | **Move #4** | Per-expert `INT4/6 + INT2` GGUF mixing beats uniform `INT3/INT4` | Collapses Wiki `2.1x–3.3x` even under Oracle (wins only on concentrated Code) | **HARD NO-GO (Generalists)** |
-| **Move #2B** | Muon vs. AdamW flips `180°` between `W2/3/4A16` and `W4A4_tok` | Confirmed on `45M` dense (matched loss) + `185M` MoE bases; `OSP-1.4B` 1T check pending | **Strong small-scale law (scale-up in progress)** |
+| **Move #2B** | Muon vs. AdamW flips `180°` between `W2/3/4A16` and `W4A4_tok` | Confirmed on `45M` dense, `185M` MoE, and real `1.4B` (`100B` & `1T`) `OSP-1.4B` in `llama.cpp` | **Confirmed at 1.4B / 1T scale** ([full post](/posts/muon-quantization-flip/)) |
 
 > **Honest Caveats:**
-> - Move #1 was evaluated via full-logit KLD and `llama-bench` on `OLMoE-1B-7B` (`64` chunks × `255` tokens per corpus); downstream generative benchmarks (GSM8K, HumanEval) and `35B`-class MoE validation are pending.
+> - Move #1 wins cleanly on uniform low-bit `OLMoE-1B-7B` (`Q2_K` / `IQ3_S`, `64` chunks × `255` tokens per corpus), but follow-up validation on Unsloth's already-calibrated dynamic 256E `Qwen4-35B-A3B` (`UD-Q2_K_XL` / `UD-IQ3_S`) saturated cleanly to null; downstream generative benchmarks (GSM8K, HumanEval) remain open.
 > - Move #4 tested `INT4/INT6 + INT2` (which crosses the convex `INT3 → INT2` cliff); whether higher-bit `INT6/INT4` per-expert vs. per-layer mixing behaves differently is left open (though `90.9%` between-layer variance at `INT4` strongly predicts per-layer allocation suffices).
 > - Move #2B's `185M` base comparison compares step-5,000 AdamW (`PPL 64.99`) against step-5,000 Muon (`PPL 74.78`), while both the `45M` dense pair (`CE 5.181 vs 5.156`) and `185M` Spanish cartridge pair (`PPL 18.49 vs 18.54`) are tightly loss-matched and show the identical `2.1x–3.2x` weight-only gap.
 
@@ -143,4 +143,4 @@ Look how cleanly this connects back to Part C's `48/48` Hadamard `R1` failure:
 
 - **Outlier-Safe Pre-Training & Muon:** Keller Jordan et al. (*Muon*, 2024); Park et al. (*Outlier-Safe Pre-Training for Robust 4-Bit Quantization of Large Language Models*, 2025, `dmis-lab/OSP-1.4B`).
 - **MoE Quantization & Routing:** Muennighoff et al. (*OLMoE: Open Mixture-of-Experts Language Models*, 2024); Li et al. (*Examining Post-Training Quantization for Mixture-of-Experts*, 2024); Huang et al. (*MC-MoE*, 2024).
-- **Cross-References:** [Project Theseus](/posts/theseus-modular-moe-cartridges/) | [Routh-Audit Parts A–C](/posts/routh-audit-gguf-quantization/) | [Part D: Two-Key $O(d)$ Law](/posts/gauge-symmetry-two-key-outlier-law/).
+- **Cross-References:** [Project Theseus](/posts/theseus-modular-moe-cartridges/) | [Routh-Audit Parts A–C](/posts/routh-audit-gguf-quantization/) | [Part D: Two-Key $O(d)$ Law](/posts/gauge-symmetry-two-key-outlier-law/) | [Part E: 1.4B / 1T Muon Quantization Flip](/posts/muon-quantization-flip/).
