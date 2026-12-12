@@ -1,0 +1,142 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  pubDate?: Date;
+  mainClass?: string;
+}
+
+const {
+  title,
+  description,
+  ogImage = '/images/theseus-modular-moe-cartridges/track8_fig1_pareto_and_routing_heatmaps.png',
+  ogType = 'website',
+  pubDate,
+  mainClass = '',
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://thisis-blake.github.io');
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const ogImageUrl = new URL(ogImage, siteUrl).toString();
+const fullTitle =
+  title === "thisis-Blake's Research Log" ? title : `${title} | thisis-Blake's Research Log`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="thisis-Blake" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="thisis-Blake's Research Log RSS Feed"
+      href={new URL('/rss.xml', siteUrl).toString()}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- OpenGraph -->
+    <meta property="og:site_name" content="thisis-Blake's Research Log" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    {pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Prevent flash of incorrect theme; default is crisp paper-white light -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('research-log-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <Header currentPath={Astro.url.pathname} />
+    <main class={mainClass}>
+      <slot />
+    </main>
+    <Footer />
+
+    <!-- Accessible click-to-zoom lightbox for research figures -->
+    <dialog class="lightbox" id="figure-lightbox" aria-label="Full resolution figure viewer">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <button type="button" class="lightbox-close" id="lightbox-close">Close (Esc)</button>
+      </div>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    </dialog>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        function syncLabel() {
+          if (!btn) return;
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          btn.textContent = dark ? 'Light' : 'Dark';
+          btn.setAttribute('aria-pressed', String(dark));
+        }
+        syncLabel();
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var next = dark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('research-log-theme', next);
+            } catch (e) {}
+            syncLabel();
+          });
+        }
+
+        var dialog = document.getElementById('figure-lightbox');
+        var lbImg = document.getElementById('lightbox-img');
+        var lbCaption = document.getElementById('lightbox-caption');
+        var lbClose = document.getElementById('lightbox-close');
+
+        if (dialog && lbImg && lbCaption && lbClose) {
+          document.querySelectorAll('img[data-zoomable="true"]').forEach(function (img) {
+            img.addEventListener('click', function () {
+              lbImg.setAttribute('src', img.getAttribute('src') || '');
+              lbImg.setAttribute('alt', img.getAttribute('alt') || '');
+              lbCaption.textContent = img.getAttribute('alt') || 'Figure';
+              dialog.showModal();
+            });
+          });
+
+          lbClose.addEventListener('click', function () {
+            dialog.close();
+          });
+
+          dialog.addEventListener('click', function (ev) {
+            if (ev.target === dialog) {
+              dialog.close();
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

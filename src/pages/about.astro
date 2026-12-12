@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About"
+  description="About thisis-Blake's Research Log — independent ML engineering and mechanistic experiments run on a home consumer GPU rig."
+>
+  <article class="prose" style="max-width: var(--measure);">
+    <header class="editorial-intro" style="margin-bottom: 1.75rem;">
+      <h1>About</h1>
+      <p>
+        Independent machine-learning engineering and mechanistic interpretability experiments run on
+        a home consumer GPU rig (1&times; RTX 4090 + 1&times; RTX 3090).
+      </p>
+    </header>
+
+    <h2>What This Blog Is</h2>
+    <p>
+      Most machine-learning write-ups hide the dead ends and only publish the curves that went up.
+      This research log takes the opposite approach: every project starts with explicit hypotheses,
+      unit-tested invariants, and pre-registered kill tests, and publishes{' '}
+      <strong>both the ideas that died cleanly and the narrower findings that survived</strong>,
+      together with reproducible code and raw logs.
+    </p>
+
+    <h2>Experimental Habits</h2>
+    <ul>
+      <li>
+        <strong>Full-logit KL divergence over perplexity alone:</strong> At 2&ndash;3 bits,
+        quantization noise can flatten overconfident logits and produce <em>lower</em> perplexity
+        than BF16 even while Top-1 agreement drops sharply. Every quantization table here reports
+        paired KL divergence against exact BF16 reference logits alongside Top-1 agreement and
+        real <code>llama.cpp</code> throughput.
+      </li>
+      <li>
+        <strong>Exact bit-for-bit controls &amp; unit tests:</strong> Frozen-core experiments
+        assert literal <code>0.0</code> Frobenius drift on untouched parameters; geometric gauge
+        projections assert <code>&lt; 1e-12</code> orthogonality and logit invariance in{' '}
+        <code>fp64</code> before any GPU training starts.
+      </li>
+      <li>
+        <strong>Claim Ledgers &amp; Honest Caveats:</strong> Every post ends with a compact ledger
+        marking which findings are replicated, which are single-seed small-scale mechanisms, and
+        which were cleanly falsified &mdash; plus direct attribution to closely related prior work.
+      </li>
+    </ul>
+
+    <h2>Links</h2>
+    <ul>
+      <li>
+        GitHub:{' '}
+        <a href="https://github.com/thisis-Blake" rel="noopener noreferrer">
+          github.com/thisis-Blake
+        </a>
+      </li>
+      <li>
+        Project Theseus:{' '}
+        <a href="https://github.com/thisis-Blake/Theseus" rel="noopener noreferrer">
+          github.com/thisis-Blake/Theseus
+        </a>
+      </li>
+      <li>
+        Routh-Audit:{' '}
+        <a href="https://github.com/thisis-Blake/weight-quant-audit" rel="noopener noreferrer">
+          github.com/thisis-Blake/weight-quant-audit
+        </a>
+      </li>
+      <li>
+        Syndication: <a href="/rss.xml">RSS Feed (/rss.xml)</a>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>

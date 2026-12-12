@@ -1,0 +1,119 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import {
+  estimateReadingTime,
+  formatDate,
+  slugifyTag,
+  type PostEntry,
+} from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+  headings: MarkdownHeading[];
+  prevPost?: PostEntry;
+  nextPost?: PostEntry;
+}
+
+const { post, headings, prevPost, nextPost } = Astro.props;
+const { data } = post;
+const readingMinutes = estimateReadingTime(post.body);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.abstract}
+  ogImage={data.heroImage}
+  ogType="article"
+  pubDate={data.pubDate}
+  mainClass="post-shell"
+>
+  <div class="post-grid">
+    <article class="post-article">
+      <header class="post-header">
+        <div class="post-meta-bar">
+          <span class="category-badge">{data.category}</span>
+          <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+          <span aria-hidden="true">&middot;</span>
+          <span>{readingMinutes} min read</span>
+        </div>
+
+        <h1 class="post-title">{data.title}</h1>
+        {data.subtitle && <p class="post-subtitle">{data.subtitle}</p>}
+
+        <div class="post-header-links">
+          <div class="tag-row" aria-label="Post tags">
+            {
+              data.tags.map((tag) => (
+                <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+                  #{tag}
+                </a>
+              ))
+            }
+          </div>
+
+          {
+            data.repoUrl && (
+              <a
+                class="repo-link"
+                href={data.repoUrl}
+                rel="noopener noreferrer"
+              >
+                <span>Code &amp; Data: {data.repoLabel ?? 'GitHub'}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            )
+          }
+        </div>
+
+        {data.hardwareNote && <p class="hardware-note">{data.hardwareNote}</p>}
+      </header>
+
+      <section class="abstract-box" aria-label="Abstract and TL;DR">
+        <p class="abstract-label">Abstract &amp; TL;DR</p>
+        <p>{data.abstract}</p>
+        {
+          data.tldr && data.tldr.length > 0 && (
+            <ul>
+              {data.tldr.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+
+      <TableOfContents headings={headings} variant="inline" />
+
+      <div class="prose">
+        <slot />
+      </div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="post-nav" aria-label="Adjacent posts">
+            {prevPost ? (
+              <a href={`/posts/${prevPost.id}/`}>
+                <span class="post-nav-label">&larr; Older Post</span>
+                <span class="post-nav-title">{prevPost.data.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {nextPost && (
+              <a href={`/posts/${nextPost.id}/`}>
+                <span class="post-nav-label">Newer Post &rarr;</span>
+                <span class="post-nav-title">{nextPost.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </article>
+
+    <aside aria-label="On this page">
+      <TableOfContents headings={headings} variant="sidebar" />
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import {
+  estimateReadingTime,
+  formatDate,
+  slugifyTag,
+  type PostEntry,
+} from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+  showThumb?: boolean;
+}
+
+const { post, showThumb = true } = Astro.props;
+const { data } = post;
+const readingMinutes = estimateReadingTime(post.body);
+const postHref = `/posts/${post.id}/`;
+---
+
+<li class={`post-item ${showThumb && data.heroImage ? 'has-thumb' : ''}`}>
+  <div>
+    <div class="post-item-meta">
+      <span class="category-badge">{data.category}</span>
+      <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+      <span aria-hidden="true">&middot;</span>
+      <span>{readingMinutes} min read</span>
+    </div>
+
+    <h2 class="post-item-title">
+      <a href={postHref}>{data.title}</a>
+    </h2>
+
+    <p class="post-item-abstract">{data.abstract}</p>
+
+    <div class="tag-row">
+      {
+        data.tags.map((tag) => (
+          <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+            #{tag}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    showThumb && data.heroImage && (
+      <a class="post-thumb-link" href={postHref} aria-label={`Read ${data.title}`}>
+        <img src={data.heroImage} alt={data.heroAlt} loading="lazy" decoding="async" />
+      </a>
+    )
+  }
+</li>

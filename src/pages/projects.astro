@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Projects"
+  description="Open research repositories and empirical ML engineering projects by thisis-Blake: Project Theseus, Routh-Audit, and the Local MoE x Quantization Bridge."
+>
+  <section class="editorial-intro">
+    <h1>Projects</h1>
+    <p>
+      Focused empirical research programs executed end-to-end on consumer GPUs, backed by unit
+      tests, raw JSON/CSV measurements, and honest claim ledgers.
+    </p>
+  </section>
+
+  <div class="project-list">
+    <article class="project-entry">
+      <div class="project-entry-header">
+        <h2>Project Theseus</h2>
+        <span class="project-status">Tracks 1&ndash;10 &middot; 131 Unit Tests</span>
+      </div>
+      <p>
+        Mapping which attention heads and MoE experts are <em>essential</em>,{' '}
+        <em>backup groups</em>, or <em>unused</em> &mdash; and testing whether those maps enable
+        modular, plug-and-play models. Covers developmental critical periods (<code>&lt;2.5%</code>{' '}
+        slot lock-in), early MoE splitting (<code>13x&ndash;19x</code> daughter divergence),
+        frozen-core skill cartridges beating parameter-matched LoRA on unseen Spanish and Python,
+        and router-gated parallel attention cartridges proving a crisp <code>2x2</code> causal
+        division of labor.
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/moe/">#MoE</a>
+        <a class="tag-pill" href="/tags/interpretability/">#Interpretability</a>
+        <a class="tag-pill" href="/tags/theseus/">#Theseus</a>
+      </div>
+      <div class="project-links">
+        <a href="https://github.com/thisis-Blake/Theseus" rel="noopener noreferrer">
+          GitHub Repository &rarr;
+        </a>
+        <a href="/posts/theseus-modular-moe-cartridges/">Read Flagship Post &rarr;</a>
+      </div>
+    </article>
+
+    <article class="project-entry">
+      <div class="project-entry-header">
+        <h2>Routh-Audit (Weight &amp; Gauge Quantization Audit)</h2>
+        <span class="project-status">Parts A&ndash;D &middot; 62 Unit Tests</span>
+      </div>
+      <p>
+        A four-part audit connecting continuous bilinear gauge symmetries in Transformer attention
+        and SwiGLU MLPs to optimizer dynamics (SGD-Momentum vs. AdamW vs. Muon), activation
+        outliers, and real <code>llama.cpp</code> GGUF quantization. Includes the{' '}
+        <code>48/48</code> Hadamard <code>R1</code> failure on weight-only k-quants, the{' '}
+        <code>IQ3_S</code> last-layers <code>q4_K</code> Pareto win, the upstream{' '}
+        <code>llama-quantize --tensor-type</code> counter-shift bug, Horizontal AdamW
+        falsification, and the Two-Key <em>O</em>(<em>d</em>) symmetry-breaking law collapsing
+        final-layer kurtosis <code>121x&ndash;258x</code>.
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/quantization/">#Quantization</a>
+        <a class="tag-pill" href="/tags/gauge-symmetry/">#Gauge-Symmetry</a>
+        <a class="tag-pill" href="/tags/muon/">#Muon</a>
+        <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
+      </div>
+      <div class="project-links">
+        <a href="https://github.com/thisis-Blake/weight-quant-audit" rel="noopener noreferrer">
+          GitHub Repository &rarr;
+        </a>
+        <a href="/posts/routh-audit-gguf-quantization/">Read Parts A&ndash;C &rarr;</a>
+        <a href="/posts/gauge-symmetry-two-key-outlier-law/">Read Part D &rarr;</a>
+      </div>
+    </article>
+
+    <article class="project-entry">
+      <div class="project-entry-header">
+        <h2>Local MoE &times; Quantization Bridge</h2>
+        <span class="project-status">OLMoE-1B-7B &middot; Scale-Up In Progress</span>
+      </div>
+      <p>
+        Joint kill-test campaign combining Theseus and Routh-Audit across four concrete engineering
+        decisions: shipping zero-byte folded <code>r=16</code> post-quantization MoE router
+        recalibration in unmodified <code>llama.cpp</code> (<code>0</code> extra bytes,{' '}
+        <code>0.0 ms</code> tax), running the flat-router control that honestly beats Track
+        10A-c&rsquo;s 2-level Switchboard, killing per-expert <code>INT4/INT2</code> GGUF rewrites
+        for generalists, and uncovering the 180-degree AdamW vs. Muon sign flip between weight-only{' '}
+        <code>W2/3/4A16</code> and activation-quantized <code>W4A4</code>. Scale-up verification on{' '}
+        <code>OSP-1.4B</code> (100B/1T tokens) and <code>Qwen4-35B-A3B</code> is currently in
+        progress.
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/moe/">#MoE</a>
+        <a class="tag-pill" href="/tags/quantization/">#Quantization</a>
+        <a class="tag-pill" href="/tags/muon/">#Muon</a>
+        <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
+      </div>
+      <div class="project-links">
+        <a href="/posts/zero-byte-moe-router-recalibration-and-muon-quant/">
+          Read Bridge Post &rarr;
+        </a>
+        <a href="https://github.com/thisis-Blake/Theseus" rel="noopener noreferrer">
+          Theseus Code &rarr;
+        </a>
+        <a href="https://github.com/thisis-Blake/weight-quant-audit" rel="noopener noreferrer">
+          Routh-Audit Code &rarr;
+        </a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

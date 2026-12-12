@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatShortDate, getPublishedPosts, slugifyTag, type PostEntry } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+
+const byYear = new Map<number, PostEntry[]>();
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  const group = byYear.get(year) ?? [];
+  group.push(post);
+  byYear.set(year, group);
+}
+
+const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+---
+
+<BaseLayout
+  title="Archive"
+  description="Chronological archive of all research posts on thisis-Blake's Research Log."
+>
+  <section class="editorial-intro">
+    <h1>Archive</h1>
+    <p>Chronological index of all {posts.length} published research notes.</p>
+  </section>
+
+  {
+    years.map((year) => {
+      const yearPosts = byYear.get(year) ?? [];
+      return (
+        <section aria-labelledby={`year-${year}`}>
+          <h2 class="archive-year" id={`year-${year}`}>
+            {year}
+          </h2>
+          <ul class="archive-list">
+            {yearPosts.map((post) => (
+              <li class="archive-row">
+                <time class="archive-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatShortDate(post.data.pubDate)}
+                </time>
+                <div>
+                  <a href={`/posts/${post.id}/`} style="font-weight:600;">
+                    {post.data.title}
+                  </a>
+                  <div class="tag-row" style="margin-top:0.3rem;">
+                    {post.data.tags.map((tag) => (
+                      <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+                        #{tag}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })
+  }
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/posts/', label: 'Posts' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/archive/', label: 'Archive' },
+  { href: '/tags/', label: 'Tags' },
+  { href: '/about/', label: 'About' },
+];
+
+function isActive(href: string, current: string): boolean {
+  if (href === '/') return current === '/' || current === '';
+  return current.startsWith(href);
+}
+---
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href="/">thisis-Blake&rsquo;s Research Log</a>
+    <div class="site-nav-row">
+      <nav class="site-nav" aria-label="Primary navigation">
+        {
+          navItems.map((item, idx) => (
+            <>
+              {idx > 0 && (
+                <span class="nav-sep" aria-hidden="true">
+                  &middot;
+                </span>
+              )}
+              <a
+                href={item.href}
+                aria-current={isActive(item.href, currentPath) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </>
+          ))
+        }
+      </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-label="Toggle color theme"
+        title="Toggle light or dark mode"
+      >
+        Dark
+      </button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,29 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant?: 'inline' | 'sidebar';
+}
+
+const { headings, variant = 'inline' } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 0 && (
+    <nav
+      class={variant === 'sidebar' ? 'toc-sidebar' : 'toc-inline'}
+      aria-label="Table of contents"
+    >
+      <p class="toc-title">Contents</p>
+      <ol class="toc-list">
+        {items.map((h) => (
+          <li class={h.depth === 3 ? 'toc-item-d3' : 'toc-item-d2'}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}

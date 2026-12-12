@@ -1,0 +1,25 @@
+{
+  "name": "thisis-blake.github.io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "thisis-Blake's Research Log — Independent ML engineering, mechanistic interpretability, gauge symmetry, and quantization notes.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "verify": "node scripts/verify_site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.4.2",
+    "astro": "^5.10.0",
+    "katex": "^0.16.22",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3"
+  }
+}
