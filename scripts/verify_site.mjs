@@ -83,6 +83,8 @@ const requiredRoutes = [
   '/posts/routh-audit-gguf-quantization/',
   '/posts/gauge-symmetry-two-key-outlier-law/',
   '/posts/zero-byte-moe-router-recalibration-and-muon-quant/',
+  '/posts/dow-revisited-dga-detection/',
+  '/posts/mapping-the-baldwin-effect/',
 ];
 
 for (const route of requiredRoutes) {
@@ -193,6 +195,8 @@ if (fs.existsSync(rssPath)) {
     'routh-audit-gguf-quantization',
     'gauge-symmetry-two-key-outlier-law',
     'zero-byte-moe-router-recalibration-and-muon-quant',
+    'dow-revisited-dga-detection',
+    'mapping-the-baldwin-effect',
   ];
   for (const slug of expectedPostSlugs) {
     if (!rss.includes(`/posts/${slug}/`)) {

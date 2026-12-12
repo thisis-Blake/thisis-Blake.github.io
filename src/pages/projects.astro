@@ -128,5 +128,73 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </a>
       </div>
     </article>
+
+    <article class="floating-page project-entry">
+      <div class="project-entry-header">
+        <h2>DOW Revisited (DGA Detection Audit)</h2>
+        <span class="project-status">Published Follow-Up &middot; Full Repro Pipeline</span>
+      </div>
+      <p>
+        An open, deterministic self-replication and adversarial audit of the Directional Ordering of
+        Words (DOW) dictionary-DGA detector across <code>Pythia-70M</code>&ndash;<code>2.8B</code>,
+        gradient-boosted and char-LSTM/CNN baselines, and adaptive LLM domain generators. Shows that
+        unsigned DOW is driven by word count and tokenization (<code>0.47&ndash;0.48</code> matched
+        AUC after fixes), isolates a small signed word-order signal (<code>+0.0028</code> GBDT AUC),
+        and quantifies evasion by small instruction-tuned LLMs (<code>&le;2.7%</code> unseen recall
+        at <code>1%</code> FPR).
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/dga/">#DGA</a>
+        <a class="tag-pill" href="/tags/security/">#Security</a>
+        <a class="tag-pill" href="/tags/adversarial-ml/">#Adversarial-ML</a>
+        <a class="tag-pill" href="/tags/reproducibility/">#Reproducibility</a>
+      </div>
+      <div class="project-links">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/dow-revisited-dga-detection/">
+          Read Summary Post &rarr;
+        </a>
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/dow-revisited"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository &rarr;
+        </a>
+      </div>
+    </article>
+
+    <article class="floating-page project-entry">
+      <div class="project-entry-header">
+        <h2>Mapping the Baldwin Effect</h2>
+        <span class="project-status">5 Pre-Registered Studies &middot; 1,000+ Seeds</span>
+      </div>
+      <p>
+        Five sequential evolutionary tabular Q-learning studies mapping where lifetime learning
+        rescues stalled evolution (<code>40/40</code> vs <code>0&ndash;2/40</code> seeds) versus
+        where it hides poor innate genes (<code>-0.097</code> to <code>-0.71</code> born-correct
+        share). Combines an analytical target-share phase boundary (<code>0/833</code> ordering
+        violations) with causal mutation-scale (<code>0.005 / 0.05 / 0.5</code>) and learning-rate
+        (<code>0.01 / 1.0</code>) sweeps separating prior gap width from the <code>-1</code>
+        death-penalty trap.
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/evolutionary-rl/">#Evolutionary-RL</a>
+        <a class="tag-pill" href="/tags/baldwin-effect/">#Baldwin-Effect</a>
+        <a class="tag-pill" href="/tags/reinforcement-learning/">#Reinforcement-Learning</a>
+        <a class="tag-pill" href="/tags/reproducibility/">#Reproducibility</a>
+      </div>
+      <div class="project-links">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/mapping-the-baldwin-effect/">
+          Read Summary Post &rarr;
+        </a>
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/baldwin-effect"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository &rarr;
+        </a>
+      </div>
+    </article>
   </div>
 </BaseLayout>
