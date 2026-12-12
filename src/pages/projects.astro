@@ -15,15 +15,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>The Muon Quantization Flip</h2>
-        <span class="project-status">45M &rarr; 185M MoE &rarr; 1.4B (1T Tokens)</span>
+        <span class="project-status">45M &rarr; 185M MoE &rarr; 1.4B (1T) &rarr; 16B (5.7T)</span>
       </div>
       <p>
-        Auditing real public 1.4B models trained up to 1 trillion tokens (<code>OSP-1.4B</code>) in
-        unmodified <code>llama.cpp</code> reveals a clean 180-degree split between local and
-        datacenter quantization: outlier-free Muon crushes Adam on <code>W4A4</code> (<code>PPL 74.6</code>{' '}
-        vs. Adam&rsquo;s collapsed <code>90,647</code>) and <code>W8A8</code>, yet loses{' '}
-        <code>2.7x&ndash;6.9x</code> on local <code>llama.cpp</code> <code>+imatrix</code> GGUFs
-        because smooth activations erase the channel spikes that <code>--imatrix</code> relies on.
+        Auditing real public 1.4B (<code>OSP-1.4B</code> + head/unfolding controls) and 16B
+        5.7T-token production MoEs (<code>Moonlight-16B-A3B</code> vs. <code>DeepSeek-V2-Lite</code>)
+        in unmodified <code>llama.cpp</code> reveals a clean 180-degree split across 350x scale:
+        Muon crushes Adam on datacenter <code>W4A4</code> (<code>PPL 14.1</code> vs. DeepSeek&rsquo;s
+        collapsed <code>2,531</code> at 16B; <code>74.6</code> vs. <code>90,647</code> at 1.4B) and{' '}
+        <code>W8A8</code> (<code>2.0x&ndash;3.6x</code>), yet loses <code>1.7x&ndash;4.6x</code>{' '}
+        on local <code>llama.cpp</code> <code>+imatrix</code> GGUFs because smooth activations
+        flatten channel variance up to <code>808x</code> and blind <code>--imatrix</code> up to{' '}
+        <code>14x</code>.
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/muon/">#Muon</a>
@@ -81,17 +84,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Routh-Audit (Weight &amp; Gauge Quantization Audit)</h2>
-        <span class="project-status">Parts A&ndash;E &middot; 62 Unit Tests</span>
+        <span class="project-status">Parts A&ndash;F &middot; 63 Unit Tests</span>
       </div>
       <p>
-        A five-part compilation connecting continuous bilinear gauge symmetries in Transformer
+        A six-part compilation connecting continuous bilinear gauge symmetries in Transformer
         attention and SwiGLU MLPs to optimizer dynamics (SGD-Momentum vs. AdamW vs. Muon),
         activation outliers, and real <code>llama.cpp</code> GGUF quantization. Includes the{' '}
         <code>48/48</code> Hadamard <code>R1</code> failure on weight-only k-quants, the{' '}
         <code>IQ3_S</code> last-layers <code>q4_K</code> Pareto win, the upstream{' '}
         <code>llama-quantize --tensor-type</code> counter-shift bug, the Two-Key <em>O</em>(<em>d</em>){' '}
-        exit-spike fix (<code>121x&ndash;258x</code> kurtosis drop), and Part E&rsquo;s 1.4B
-        <code>OSP-1.4B</code> Adam vs. Muon quantization sign flip.
+        exit-spike fix with parameter-matched <code>untied_adamw_head</code> control (halving the{' '}
+        <code>L5.fc2</code> cliff), Part E&rsquo;s 1.4B <code>OSP-1.4B</code> table/unfolding
+        controls, and Part F&rsquo;s 16B / 5.7T <code>Moonlight-16B-A3B</code> vs.{' '}
+        <code>DeepSeek-V2-Lite</code> production confirmation.
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/quantization/">#Quantization</a>

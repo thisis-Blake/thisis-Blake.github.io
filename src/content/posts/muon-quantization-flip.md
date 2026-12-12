@@ -1,6 +1,6 @@
 ---
 title: "The Muon Quantization Flip: Why Outlier-Free Models Win in Datacenters — and Lose in llama.cpp"
-subtitle: "Testing real 1.4B, 1-trillion-token Adam vs. Muon models in unmodified llama.cpp reveals a clean 180-degree split between local weight-only GGUFs and server activation quantization."
+subtitle: "Auditing real 1.4B (1T-token) and 16B (5.7T-token) Adam vs. Muon models in unmodified llama.cpp reveals a clean 180-degree split between local weight-only GGUFs and server activation quantization."
 pubDate: 2026-12-12T08:00:00Z
 category: "Quantization & Optimizers"
 tags: ["Muon", "Quantization", "llama.cpp", "GGUF"]
@@ -8,14 +8,14 @@ heroImage: "/images/muon-quantization-flip/part_e_muon_quant_sign_flip.png"
 heroAlt: "Diverging bar chart showing the 180-degree Adam vs. Muon quantization sign flip on real 1.4B models and why Muon blinds llama.cpp imatrix."
 repoUrl: "https://github.com/thisis-Blake/muon-quantization-flip"
 repoLabel: "thisis-Blake/muon-quantization-flip"
-hardwareNote: "Evaluated on a single consumer RTX 4090 using unmodified llama.cpp (full-cuda-v1.1.1, 16,320 scored tokens/corpus, 10,000-resample paired bootstrap CIs) across all five public dmis-lab/OSP-1.4B checkpoints (100B & 1T tokens), backed up by controlled 45M dense and 185M MoE runs."
-abstract: "A widespread assumption in open-weight LLM training is that eliminating activation spikes with Muon makes models universally easier to quantize. Auditing real public 1.4B models trained up to 1 trillion tokens (dmis-lab/OSP-1.4B) alongside controlled 45M dense and 185M MoE pairs reveals an exact 180-degree split. When you quantize both weights and live activations (datacenter W4A4 / W8A8), outlier-free Muon wins by a landslide — keeping 1T-token W4A4 coherent (PPL 74.6) while Adam collapses into gibberish (PPL 90,647). When you quantize only the weights in llama.cpp GGUFs with --imatrix (what home GPU users actually run), the winner reverses completely: Adam beats 1T outlier-free Muon by 2.7x-6.9x across Q4_K_M, IQ3_S, Q3_K_S, and Q2_K — and even beats strictly isolated 100B Muon once --imatrix is enabled — because smooth Muon activations erase the spiky channel signal that --imatrix relies on."
+hardwareNote: "Evaluated on a single consumer RTX 4090 using unmodified llama.cpp (full-cuda-v1.1.1, 16,320 scored tokens/corpus, 10,000-resample paired bootstrap CIs) across all five public dmis-lab/OSP-1.4B checkpoints (100B & 1T tokens + table/unfolding controls) and real 5.7T-token 16B production MoEs (Moonlight-16B-A3B vs. DeepSeek-V2-Lite), backed by controlled 45M dense and 185M MoE runs."
+abstract: "A widespread assumption in open-weight LLM training is that eliminating activation spikes with Muon makes models universally easier to quantize. Auditing real public models across 350x scale — 45M dense, 185M MoE, all five dmis-lab/OSP-1.4B checkpoints (100B & 1T tokens plus head/embedding table and output_norm unfolding controls), and a real 16B / 5.7T-token production MoE pair (Moonlight-16B-A3B vs. DeepSeek-V2-Lite) — reveals an exact 180-degree split. When you quantize both weights and live activations (datacenter W4A4 / W8A8), Muon wins by a landslide: keeping 1T 1.4B W4A4 coherent (PPL 74.6 vs. Adam's dead 90,647) and 5.7T 16B Moonlight W4A4 crisp (PPL 14.1 vs. DeepSeek-V2-Lite's dead 2,531). When you quantize only the weights in llama.cpp GGUFs with --imatrix (what home GPU users actually run), the winner flips completely: Adam beats 1T Muon by 3.4x-4.6x even with lossless BF16 head/embeddings (2.7x-6.9x default), and 5.7T AdamW DeepSeek-V2-Lite beats standard hybrid-Muon Moonlight-16B-A3B by 1.7x-3.7x across every +imatrix quant — because smooth Muon activations flatten channel variance 107x-808x and blind --imatrix up to 14x."
 tldr:
-  - "Datacenter quantization (W4A4 / W8A8) loves outlier-free Muon: on 1T-token 1.4B models at W4A4, Adam explodes to perplexity 90,647 (gibberish) while Muon holds together at 74.6 (4.6x lower error, 1,214x better perplexity)."
-  - "Local llama.cpp GGUFs (+imatrix) flip 180 degrees: across Q4_K_M, IQ3_S, Q3_K_S, and Q2_K, 1T-Adam beats 1T-Muon by 2.7x-6.9x (Q2_K perplexity 13.3 vs. 32.7)."
-  - "Why it happens: Muon makes weight matrices flatter (harder to round) AND flattens activation channels 107x-763x, blinding llama.cpp's --imatrix (cutting its Q4_K_M benefit from -60% on Adam down to -9% on 1T Muon, and from -43% to -10% on strictly isolated 100B Q2_K)."
-  - "Not a fluke: the exact same flip reproduces across 30x model scale — 45M dense (matched loss), 185M MoE, isolated 100B 1.4B, and 1T 1.4B."
-  - "Practical takeaway: standard hybrid Muon (Muon inside, Adam on embeddings/head) looks like the sweet spot; going all-in on outlier-free Muon + norm/embedding folding is great for server FP8/FP4, but actively hurts local GGUFs."
+  - "Datacenter quantization (W4A4 / W8A8) loves Muon: on 1T 1.4B W4A4, Adam explodes to PPL 90,647 while Muon holds at 74.6 (1,214x better PPL); on 5.7T 16B production MoEs, DeepSeek-V2-Lite collapses to PPL 2,531 (Wiki) / 11,555 (Code) while Moonlight-16B-A3B stays coherent at 14.1 / 6.0 (179x-1,926x better PPL) and wins W8A8 by 2.0x-3.6x."
+  - "Local llama.cpp GGUFs (+imatrix) flip 180 degrees: 1T-Adam beats 1T-Muon by 3.4x-4.6x even with lossless BF16 head/embeddings (2.7x-6.9x default), and 5.7T AdamW DeepSeek-V2-Lite beats standard hybrid-Muon Moonlight-16B-A3B by 1.7x-3.7x across Q4_K_M, IQ3_S, Q3_K_S, and Q2_K."
+  - "Head/embedding & unfolding controls (1T-OSP): unfolding output_norm 16x changes KLD by literal 0.000% (q6_K is scale-invariant), while pinning output.weight to q8_0/bf16 cuts 1T-Muon Q4_K_M KLD in half — proving ~half of default +586% is lm_head q6_K and the remaining 3.4x-4.6x is pure transformer body."
+  - "Why even standard hybrid Muon loses in llama.cpp: Moonlight-16B-A3B (no SSNorm, no EmbProj) flattens actual .imatrix.gguf attn_q channel anisotropy 808x (5,623 -> 7.0) and routed_gate/up 24.5x, blinding Q4_K_M --imatrix 11x-14x (-51.5%/-54.2% on DeepSeek vs. -3.7%/-5.0% on Moonlight) and flipping Q2_K & IQ3_S from Moonlight (plain) to DeepSeek (+imatrix)."
+  - "Practical takeaway: match the training recipe to deployment hardware — AdamW quantizes dramatically cleaner in llama.cpp +imatrix GGUFs, while production hybrid Muon (like Moonlight) is a massive architectural win for datacenter W8A8/W4A4."
 ---
 
 ## 1. The Assumption Everyone Makes — and Why It's Only Half True
@@ -27,44 +27,90 @@ That pitch turns out to be **only half true** — because there are two complete
 1. **Datacenter / server serving (`W8A8`, `W4A4`, FP8, NVFP4):** You shrink *both* the saved weights and the live numbers flowing through the network ("activations") on every token. Here, huge activation spikes wreck low-bit math.
 2. **Home GPUs (`llama.cpp` GGUF + `--imatrix`):** You shrink *only the saved weights* down to 2–4 bits to fit in VRAM, while keeping live activations in full 16-bit precision.
 
-We tested real public **1.4-billion-parameter models trained up to 1 trillion tokens** from Park et al. (`dmis-lab/OSP-1.4B-*`) in unmodified `llama.cpp` — alongside controlled **45M dense** and **185M MoE** runs from our [Routh-Audit](/posts/routh-audit-gguf-quantization/) and [MoE × Quantization Bridge](/posts/zero-byte-moe-router-recalibration-and-muon-quant/) work — and watched the winner **flip 180 degrees** the instant you cross from one world to the other.
+We tested that assumption across **350× model scale** — controlled **45M dense** and **185M MoE** runs from our [Routh-Audit](/posts/routh-audit-gguf-quantization/) and [MoE × Quantization Bridge](/posts/zero-byte-moe-router-recalibration-and-muon-quant/) work, all five public **1.4B `dmis-lab/OSP-1.4B-*`** checkpoints (`100B` and `1T` tokens, plus explicit head/embedding table & `output_norm` unfolding controls), and a real **16B / 5.7T-token production MoE pair** (`moonshotai/Moonlight-16B-A3B` vs. `deepseek-ai/DeepSeek-V2-Lite`) — and watched the winner **flip 180 degrees** every single time you cross from one world to the other.
 
 ![Figure 1: The 180-degree quantization sign flip on real 1.4B models (left) and how Muon blinds llama.cpp --imatrix (right).](/images/muon-quantization-flip/part_e_muon_quant_sign_flip.png)
 
 ---
 
-## 2. Real 1-Trillion-Token Models in Unmodified `llama.cpp`
+## 2. Real 1-Trillion-Token Models (`OSP-1.4B`) in Unmodified `llama.cpp`
 
-Both 1T models (`1T-Adam` and `1T-Muon-SSNorm-EmbProj`) share the exact same 24-layer Llama architecture (`219` tensors, identical tokenizer) and nearly identical full-precision quality (`BF16` WikiText-2 perplexity `10.13` vs. `10.45`). And the outlier-free recipe genuinely worked: activation spikes dropped from `1,745` down to `0.01` — practically a textbook bell curve.
+Both 1T models (`1T-Adam` and `1T-Muon-SSNorm-EmbProj`) share the exact same 24-layer Llama architecture (`219` tensors, identical tokenizer) and nearly identical full-precision quality (`BF16` WikiText-2 perplexity `10.13` vs. `10.45`). And the outlier-free recipe genuinely worked: activation kurtosis dropped from `1,745` down to `0.01` — practically a textbook bell curve.
 
 Then we quantized both models in unmodified `llama.cpp` (`v1.1.1`) and measured quantization error (`Mean KLD` against each model's own lossless `BF16` logits, `16,320` scored tokens each on WikiText-2 and Python Code):
 
 | Quantization Setting (WikiText-2) | `1T-Adam` Error (`PPL`) | `1T-Muon` Error (`PPL`) | Winner |
 | :--- | :---: | :---: | :--- |
 | Full Precision (`BF16`) | `0.000` (`10.13`) | `0.000` (`10.45`) | Roughly tied |
-| **`llama.cpp` `Q4_K_M` + imatrix** | **`0.0132`** (`10.27`) | `0.0903` (`11.46`) | **Adam wins `6.9×`** |
-| **`llama.cpp` `IQ3_S` + imatrix** | **`0.0660`** (`10.88`) | `0.2672` (`13.43`) | **Adam wins `4.0×`** |
-| **`llama.cpp` `Q3_K_S` + imatrix** | **`0.1286`** (`11.46`) | `0.3497` (`15.01`) | **Adam wins `2.7×`** |
-| **`llama.cpp` `Q2_K` + imatrix** | **`0.2548`** (`13.25`) | `1.1292` (`32.68`) | **Adam wins `4.4×`** |
-| **8-bit Weights + 8-bit Activations (`W8A8`)** | `0.0245` (`10.37`) | **`0.0166`** (`10.59`) | **Muon wins `1.5×`** |
-| **4-bit Weights + 4-bit Activations (`W4A4`)** | `9.067` (`90,647` — dead) | **`1.975`** (`74.64`) | **Muon wins `4.6×` (`1,214×` PPL)** |
-| **16-bit Weights + 4-bit Activations (`W16A4`)** | `8.585` (`56,795` — dead) | **`1.627`** (`52.80`) | **Muon wins `5.3×` (`1,076×` PPL)** |
+| **`llama.cpp` `Q4_K_M` + imatrix** *(default tables)* | **`0.0132`** (`10.27`) | `0.0903` (`11.46`) | **Adam wins `6.9×`** |
+| **`llama.cpp` `Q4_K_M` + imatrix** *(lossless `BF16` head/embd)* | **`0.0118`** (`10.26`) | `0.0439` (`10.94`) | **Adam wins `3.7×`** *(pure body!)* |
+| **`llama.cpp` `IQ3_S` + imatrix** *(lossless `BF16` head/embd)* | **`0.0623`** (`10.84`) | `0.2148` (`12.72`) | **Adam wins `3.4×`** *(4.0× default)* |
+| **`llama.cpp` `Q2_K` + imatrix** *(lossless `BF16` head/embd)* | **`0.2290`** (`12.92`) | `0.9091` (`26.10`) | **Adam wins `4.0×`** *(4.4× default)* |
+| **8-bit Weights + 8-bit Activations (`W8A8_tok`)** | `0.0245` (`10.37`) | **`0.0166`** (`10.59`) | **Muon wins `1.5×`** |
+| **4-bit Weights + 4-bit Activations (`W4A4_tok`)** | `9.067` (`90,647` — dead) | **`1.975`** (`74.64`) | **Muon wins `4.6×` (`1,214×` PPL)** |
+| **16-bit Weights + 4-bit Activations (`W16A4_tok`)** | `8.585` (`56,795` — dead) | **`1.627`** (`52.80`) | **Muon wins `5.3×` (`1,076×` PPL)** |
 
-Python Code showed the exact same 180° reversal: **Adam won `2.2×–5.9×`** across all four `llama.cpp` `+imatrix` quants, while **Muon won `5.7×`** on `W4A4` (`PPL 32.1` vs. `212,841`) and **`1.5×`** on `W8A8`.
-
----
-
-## 3. Why Does This Happen? (Three Simple Mechanisms)
-
-1. **Muon spreads information thinner across weights.** Adam naturally packs important features into a smaller set of strong weight directions. Muon's orthogonalized updates spread information evenly across many more directions (pushing weight effective rank up `+12–13%` at 100B and up to `+55%` on our 45M control). When every weight carries a small slice of the signal, rounding weights to 2–4 bits creates noise everywhere at once.
-2. **Muon blinds `llama.cpp`'s `--imatrix`.** Importance-matrix (`--imatrix`) quantization works by watching which activation channels fire hardest and spending extra rounding precision on those specific weights. On `1T-Adam`, activations are spiky, so `--imatrix` cuts `Q4_K_M` error by **`-60%`** and rescues `IQ3_S` by **`-97%`**. On outlier-free `1T-Muon`, every channel looks equally flat (`107×–763×` flatter input channel variance in actual `.imatrix.gguf` files!), so `--imatrix` has almost nothing to lock onto — dropping to **`-9%`** on `Q4_K_M` Wiki and **`+3%` (zero help)** on `Q2_K` Code.
-3. **Norm/embedding folding compounds it at 1T.** To keep activations smooth end-to-end, `1T-Muon-SSNorm-EmbProj` folds tiny norm scales into the output and embedding tables (`lm_head` max value jumps to `93.5` vs. Adam's `3.22`). That makes `llama.cpp`'s block quantizers struggle even harder on those tables unless you keep `token_embd` and `output` in `Q8_0` or `BF16`.
+Python Code showed the exact same 180° reversal: **Adam won `3.4×–4.6×`** even with lossless `BF16` head/embeddings (`2.2×–5.9×` default), while **Muon won `5.7×`** on `W4A4_tok` (`PPL 32.1` vs. `212,841`) and **`1.5×`** on `W8A8_tok`.
 
 ---
 
-## 4. Checking the Controls: Not Just a `1T` Quirk, and Not a Toy-Model Fluke
+## 3. Closing the Sharpest Critique: `1T` Head/Embedding Isolation & `output_norm` Unfolding
 
-To prove this wasn't just caused by `SSNorm`/`EmbProj` norm-folding at `1T`, we audited the strictly **isolated `100B`-token trio** (`100B-Adam`, `100B-Muon`, and `100B-Muon-Only`) — identical architecture, standard RMSNorm, identical weight scale (`0.35`):
+A sharp skeptic should immediately ask: *on `1T-Muon-SSNorm-EmbProj`, pre-folded `SSNorm` (`output_norm = 0.05`) pushed huge scale onto `lm_head` (`max = 93.5` vs. Adam's `3.22`) and `embed_tokens` (`rms = 3.29`), while PyTorch `W4A16` kept head/embeds in BF16 and only showed `+12%`. Was the `+586%` `llama.cpp` `Q4_K_M` blowup just a norm-folding artifact?*
+
+We tested that directly with three controlled ablations plus single-table splits:
+- **Control A (`q8_0` tables):** `--output-tensor-type q8_0 --token-embedding-type q8_0` on both `1T` models.
+- **Control B (`bf16` tables):** `--output-tensor-type bf16 --token-embedding-type bf16` (exact lossless match to PyTorch `W4A16`).
+- **Control C (Unfolded `output_norm` on `1T-Muon`):** Multiply `output_norm.weight *= 16.0` (`0.050 → 0.801`) and divide `output.weight /= 16.0` (`rms 4.90 → 0.306`, matching `1T-Adam`'s `0.308`, exact power-of-two IEEE exponent shift with **`0.000000` BF16 KLD** and `1e-7` relative PPL equivalence!), compute a fresh `.imatrix.gguf`, and quantize with default tables.
+
+![Figure 2: Disentangling the 1T-Muon-OSP Q4_K_M gap via output_norm unfolding and table-precision controls (left) and pure-body BF16-table blinding across Q2_K, IQ3_S, and Q4_K_M (right).](/images/muon-quantization-flip/part_e_1t_head_unfold_controls.png)
+
+| `1T` `Q4_K_M + imatrix` Arm (Wiki / Code) | `1T-Adam` KLD | `1T-Muon` KLD | `Muon` vs. `Adam` (`z`) | `--imatrix` Cut (`Adam` vs. `Muon`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Default tables** (`output=q6_K`, `embd=q4_K`) | `0.0132` / `0.0118` | `0.0903` / `0.0694` | `+586%` / `+491%` (`z=+22/+17`) | `-60%` vs. `-9%` / `-2%` (`7×–38×`↓) |
+| **Control C: Unfold `output_norm` `16×`** | `0.0132` / `0.0118` | **`0.0903` / `0.0694`** | **`0.000%` change!** | Identical |
+| Diag: `token_embd=bf16` alone | — | `0.0896` / `0.0688` | `-0.8%` vs. default *(negligible)* | `-8.4%` / `-0.9%` |
+| Diag: `output=bf16` alone | — | **`0.0446` / `0.0411`** | **`-50.7%` / `-40.8%` vs. default** | `-20.3%` / `-8.3%` |
+| **Control A: `q8_0` tables** | `0.0120` / `0.0106` | `0.0458` / `0.0420` | **`+282%` / `+296%`** (`z=+43/+26`) | `-62%` vs. `-20%` / `-9%` (`3.1×–6.7×`↓) |
+| **Control B: `bf16` tables** *(pure body)* | `0.0118` / `0.0106` | **`0.0439` / `0.0404`** | **`+271%` / `+283%`** (`z=+41/+25`) | `-62%` vs. `-20%` / `-8%` (`3.1×–7.7×`↓) |
+
+That split is crystal clear:
+1. **Unfolding `output_norm` does literally nothing (`0.000%` change):** because `q6_K` is scale-invariant under global power-of-two rescaling, the raw `93.5` max magnitude was *not* the culprit. Rather, `1T-Muon`'s `output.weight` has nearly `2×` heavier within-row peak-to-RMS ratio (`19.1×` vs. Adam's `10.4×`), hurting `q6_K`'s 256-element super-blocks (`output=bf16` alone accounts for `98.5%` of the table gap; `q8_0`'s 32-element blocks fix it cleanly).
+2. **Half was `lm_head q6_K`, and half (`3.4×–4.6×`) is 100% pure transformer body:** even with lossless `BF16` tables (`Control B`), `1T-Muon` loses to `1T-Adam` by **`+271%` (`Q4_K_M`), `+245%` (`IQ3_S`), and `+297%` (`Q2_K`)** on Wiki (`z = +34..+59`) and **`+236%..+363%`** on Code, with `--imatrix` remaining **`2.0×–11.6×` blinder** inside the transformer blocks!
+
+---
+
+## 4. Real-World `5.7T`-Token Production Confirmation: `Moonlight-16B-A3B` vs. `DeepSeek-V2-Lite`
+
+Even better than `1T-OSP` controls: what happens on **real frontier-style `16B` production MoEs trained for `5.7 trillion` tokens** with Kimi's standard **hybrid Muon** recipe (Muon on hidden 2D matrices, standard AdamW on embeddings & `lm_head`, standard learnable RMSNorm — **zero `SSNorm`, zero `EmbProj`**)?
+
+We audited **`moonshotai/Moonlight-16B-A3B`** (`5.7T` Hybrid Muon) alongside its exact architectural twin **`deepseek-ai/DeepSeek-V2-Lite`** (`5.7T` AdamW) — identical 27-layer `16B-A3B` MLA-MoE architecture (`d_model=2048`, `kv_lora_rank=512`, 1 dense + 26 MoE layers, 64 routed top-6 + 2 shared experts, `d_moe=1408`, untied head, normal `lm_head rms = 0.032`). *(Framing hygiene: both models share architecture and 5.7T token budget, but differ in pretraining corpora, tokenizer vocab, and router nonlinearity — so this is a real-world production confirmation complementing our strictly controlled `OSP-1.4B-100B` ablation.)*
+
+![Figure 3: Production 5.7T-token confirmation on Moonlight-16B-A3B (Muon) vs. DeepSeek-V2-Lite (AdamW) showing the 180-degree quantization flip (left) and up to 14x llama.cpp imatrix blinding (right).](/images/muon-quantization-flip/part_f_moonlight_vs_deepseek_v2_lite.png)
+
+| Quantization Setting (WikiText-2 / Python Code) | `DeepSeek-V2-Lite` (`5.7T` AdamW) | `Moonlight-16B-A3B` (`5.7T` Hybrid Muon) | Winner (`Moonlight` vs. `DeepSeek`) |
+| :--- | :---: | :---: | :--- |
+| Actual `.imatrix.gguf` `attn_q` `E[x²]` `max/med` | `5,623.0` (`CV=22.7`) | **`6.96`** (`CV=0.40`) | **Muon `808×` flatter** (`post_ln2` kurt `22.9 → 0.02`) |
+| `llama.cpp` `Q2_K` *(plain → `+imatrix`, Wiki)* | `1.428 →` **`0.1989`** (`-86%`, `PPL 8.01`) | **`0.991`** `→ 0.7299` (`-26%`, `PPL 15.22`) | **Plain: Moonlight → `+imat`: FLIP to DeepSeek `3.7×`!** |
+| `llama.cpp` `IQ3_S` *(plain → `+imatrix`, Wiki)* | `0.422 →` **`0.0644`** (`-85%`, `PPL 6.98`) | **`0.261`** `→ 0.1608` (`-38%`, `PPL 8.62`) | **Plain: Moonlight → `+imat`: FLIP to DeepSeek `2.5×`!** |
+| `llama.cpp` `Q3_K_S` **`+ imatrix`** (Wiki / Code) | **`0.0844`** / **`0.0752`** (`-29%/-24%`) | `0.2019` / `0.1279` (`-15%/-11%`) | **DeepSeek wins `2.4×` Wiki / `1.7×` Code** |
+| `llama.cpp` `Q4_K_M` **`+ imatrix`** (Wiki / Code) | **`0.0167`** / **`0.0122`** (`-51%/-54%`) | `0.0479` / `0.0262` (**`-3.7%/-5.0%`**) | **DeepSeek wins `2.9×` / `2.2×` (`11×–14×` blinder!)** |
+| PyTorch **`W4A16_g32`** (Wiki / Code, 8,160 tok) | **`0.0401`** / **`0.0270`** | `0.0770` / `0.0306` | **DeepSeek wins `1.9×` Wiki / `1.1×` Code** |
+| PyTorch **`W8A8_tok`** (Wiki / Code) | `0.0136` / `0.0106` | **`0.0068`** / **`0.0029`** | **180° FLIP → Moonlight wins `2.0×` / `3.6×`!** |
+| PyTorch **`W16A4_tok`** (Wiki / Code) | `5.360` (`PPL 1,287`) / `7.701` (`6,260`) | **`0.669`** (**`12.7`**) / **`0.444`** (**`5.35`**) | **180° FLIP → Moonlight wins `8.0×` / `17.3×`!** |
+| PyTorch **`W4A4_tok`** (Wiki / Code) | `6.029` (`PPL 2,531`) / `8.339` (`11,555`) | **`0.768`** (**`14.1`**) / **`0.547`** (**`6.00`**) | **180° FLIP → Moonlight wins `7.9×` / `15.3×`!** |
+| PyTorch `W4A4_g32` *(group-32 activation control)* | **`0.1154`** (`PPL 6.45`) / `0.0805` | `0.1726` (`8.07`) / `0.0787` | **Control flips Wiki right back to DeepSeek (`1.5×`)** |
+
+**Even standard production hybrid Muon — with zero `SSNorm` and zero `EmbProj` — exhibits the entire phenomenon at `16B / 5.7T` scale:**
+- Inside `Moonlight-16B-A3B`'s `.imatrix.gguf` file, `attn_q` / `attn_kv_a` input-channel `E[x²]` `max/med` drops **`808×`** (`5,623 → 7.0`), `routed_gate`/`routed_up` across all `1,664` experts drops **`24.5×`** (`182 → 7.4`), and `post_ln2` kurtosis drops **`1,146×`** (`22.9 → 0.024`). *(Bonus echo of our [Two-Key Outlier Law](/posts/gauge-symmetry-two-key-outlier-law/): right before Moonlight's AdamW `lm_head`, `final_norm` kurtosis still jumps from `0.024` inside to `43.2`!)*
+- That flatness **blinds `llama.cpp` `Q4_K_M` `--imatrix` by `11×–14×`** (`-51.5%/-54.2%` on DeepSeek down to `-3.7%/-5.0%` on Moonlight) and triggers the exact **`plain → +imatrix` sign reversal** on both `Q2_K` and `IQ3_S`!
+- Meanwhile, on datacenter per-token activation quantization, **Moonlight crushes DeepSeek-V2-Lite** by `2.0×–3.6×` on `W8A8_tok` and keeps `W4A4_tok` cleanly usable (`PPL 14.1` Wiki / `6.0` Code) while AdamW `DeepSeek-V2-Lite` implodes (`PPL 2,531` / `11,555`).
+
+---
+
+## 5. Strictly Controlled `100B` Trio & Universality Across `350×` Model Scale
+
+Rounding out the evidence ladder, the strictly **isolated `100B`-token trio** (`100B-Adam`, `100B-Muon`, `100B-Muon-Only` — identical data, identical tokenizer, standard RMSNorm, identical `0.35` weight scale) reproduces the exact same `--imatrix` reversal and `W8A8` flip:
 
 | Setting (WikiText-2, `100B` Isolated Trio) | `100B-Adam` | `100B-Muon` (std) | `100B-Muon-Only` | What Changed? |
 | :--- | :---: | :---: | :---: | :--- |
@@ -73,27 +119,23 @@ To prove this wasn't just caused by `SSNorm`/`EmbProj` norm-folding at `1T`, we 
 | `llama.cpp` `Q2_K` **`+ imatrix`** | **`0.2008`** (`-43%`) | `0.2426` (`-10%`) | `0.3630` (`-22%`) | **Turning on imatrix flips the winner to Adam** |
 | `llama.cpp` `IQ3_S` **`+ imatrix`** | **`0.0422`** (`-99%`) | `0.0520` (`-46%`) | `0.1076` (`-53%`) | Adam beats std Muon `1.2×` & Muon-Only **`2.5×`** |
 | `llama.cpp` `Q4_K_M` **`+ imatrix`** | **`0.0093`** (`-44%`) | `0.0138` (`-23%`) | `0.0222` (`-35%`) | Adam beats std Muon `1.5×` & Muon-Only **`2.4×`** |
-| **`W8A8`** (8-bit W + 8-bit A) | `0.0174` | **`0.0049`** | `0.0177` | **Std Muon crushes Adam `3.5×`!** |
+| **`W8A8_tok`** (8-bit W + 8-bit A) | `0.0174` | **`0.0049`** | `0.0177` | **Std Muon crushes Adam `3.5×`!** |
 
-Look at that crisp **sweet spot** hiding inside the `100B` table: **standard hybrid `100B-Muon`** (Muon on hidden layers, Adam on embeddings and output head) got **`3.5×` better `W8A8`** than Adam, avoided Adam's raw uncalibrated `IQ3_S` crash, *beat* Adam on `Q3_K_S`, and only gave up `21%–49%` on `+imatrix` `Q2_K`/`Q4_K_M`. It is pushing all the way to **`Muon-Only`** or full **`1T-Muon-SSNorm-EmbProj`** that wrecks local GGUFs.
-
-And when you stack all four model scales side by side — our **45M dense** matched-loss control, our **185M MoE** control, the **100B isolated 1.4B** pair, and the **1T outlier-free 1.4B** pair — the exact same flip appears at every single scale:
-
-![Figure 2: The same sign flip holds across 30x model scale (left), alongside concrete WikiText-2 perplexity for the 1T-token GGUFs (right).](/images/muon-quantization-flip/part_e_muon_quant_scales_and_ppl.png)
+![Figure 4: The same sign flip holds across 45M dense, 185M MoE, and 1.4B models (left), alongside concrete WikiText-2 perplexity for the 1T-token GGUFs (right).](/images/muon-quantization-flip/part_e_muon_quant_scales_and_ppl.png)
 
 ---
 
-## 5. Practical Rule of Thumb
+## 6. Practical Rule of Thumb
 
-There is no single "best optimizer for quantization" — match the training recipe to the target hardware:
+There is no single "best optimizer for quantization" — match the training and quantization recipe to the target hardware:
 
-- **Building models for local / consumer GPUs (`llama.cpp` GGUF + `--imatrix`):** AdamW — or standard hybrid Muon keeping Adam on embeddings and the output head — quantizes much cleaner than full outlier-free `Muon + SSNorm + EmbProj`. If you do quantize an `SSNorm`/`EmbProj` checkpoint to GGUF, explicitly pin `token_embd` and `output` to `Q8_0` or `BF16`.
-- **Building models for datacenter `FP8` / `INT8` / `NVFP4` (`W8A8` / `W4A4`):** Outlier-free Muon is a massive architectural win, preventing catastrophic activation collapse without needing runtime Hadamard rotations or SmoothQuant.
+- **Targeting local / consumer GPUs (`llama.cpp` GGUF + `--imatrix`):** AdamW quantizes dramatically cleaner than both outlier-free `SSNorm` Muon (`3.4×–6.9×`) and production hybrid Muon (`1.7×–3.7×` on `Moonlight-16B-A3B`) because `--imatrix` relies on spiky activation channels (`2×–14×` blinder on Muon). If you do quantize an `SSNorm` Muon checkpoint to GGUF, explicitly pin `--output-tensor-type q8_0` or `bf16` — it cuts `Q4_K_M` KLD in half, whereas unfolding `output_norm` has zero effect.
+- **Targeting datacenter `FP8` / `INT8` / `NVFP4` (`W8A8_tok` / `W4A4_tok`):** Production hybrid Muon (like `Moonlight-16B-A3B`) and outlier-free Muon are massive architectural wins, preventing catastrophic `W4A4` activation collapse (`PPL 14.1` vs. `2,531` at `16B`; `74.6` vs. `90,647` at `1.4B`) and cutting `W8A8` error `2.0×–3.6×` without needing runtime Hadamard rotations or SmoothQuant.
 
 ---
 
 ## Code & Raw Data
 
-- **Standalone repo (charts, self-contained audit script, all raw JSONs & full statistical tables):** [thisis-Blake/muon-quantization-flip](https://github.com/thisis-Blake/muon-quantization-flip)
-- **Full 5-part research compilation (including the `48/48` Hadamard `R1` failure and `IQ3_S` Pareto findings):** [thisis-Blake/weight-quant-audit](https://github.com/thisis-Blake/weight-quant-audit)
-- **Evaluated public checkpoints:** Park et al. (2025), *Outlier-Safe Pre-Training for Robust 4-Bit Quantization of Large Language Models* (`dmis-lab/OSP-1.4B-*`).
+- **Standalone repo (charts, audit scripts, all raw JSONs & full statistical tables):** [thisis-Blake/muon-quantization-flip](https://github.com/thisis-Blake/muon-quantization-flip)
+- **Full 6-part research compilation (Parts A–F, including `48/48` Hadamard `R1` failure, `IQ3_S` Pareto findings, and Part D's Two-Key $O(d)$ outlier law):** [thisis-Blake/weight-quant-audit](https://github.com/thisis-Blake/weight-quant-audit)
+- **Evaluated public checkpoints:** Park et al. (2025, `dmis-lab/OSP-1.4B-*`), Liu et al. (2025, `moonshotai/Moonlight-16B-A3B`), DeepSeek-AI (2024, `deepseek-ai/DeepSeek-V2-Lite`).
