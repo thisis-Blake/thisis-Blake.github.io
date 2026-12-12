@@ -1,0 +1,83 @@
+---
+import type { MarkdownHeading } from 'astro';
+import TableOfContents from './TableOfContents.astro';
+import {
+  collectTags,
+  formatShortDate,
+  getPublishedPosts,
+} from '../lib/posts';
+
+interface Props {
+  headings?: MarkdownHeading[];
+  currentPostId?: string;
+}
+
+const { headings = [], currentPostId } = Astro.props;
+const allPosts = await getPublishedPosts();
+const tags = collectTags(allPosts);
+const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
+---
+
+<aside class="site-sidebar" aria-label="Sidebar">
+  {
+    hasToc && (
+      <div class="sidebar-widget sidebar-widget-toc">
+        <TableOfContents headings={headings} variant="sidebar" />
+      </div>
+    )
+  }
+
+  <section class="sidebar-widget">
+    <h3 class="widget-title">Research Log</h3>
+    <p class="widget-text">
+      Independent ML engineering, mechanistic interpretability, and{' '}
+      <code>llama.cpp</code> quantization audits run on consumer GPUs &mdash; publishing negative
+      kill tests alongside surviving results.
+    </p>
+    <div class="widget-btn-row">
+      <a class="gereshes-btn gereshes-btn-sm" href="/about/">About</a>
+      <a
+        class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+        href="https://github.com/thisis-Blake"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
+      <a class="gereshes-btn gereshes-btn-sm gereshes-btn-outline" href="/rss.xml">RSS</a>
+    </div>
+  </section>
+
+  <section class="sidebar-widget">
+    <h3 class="widget-title">Recent Posts</h3>
+    <ul class="widget-post-list">
+      {
+        allPosts.map((post) => {
+          const isCurrent = post.id === currentPostId;
+          return (
+            <li class={isCurrent ? 'is-current' : undefined}>
+              <a href={`/posts/${post.id}/`} aria-current={isCurrent ? 'page' : undefined}>
+                <span class="widget-post-title">{post.data.title}</span>
+                <time class="widget-post-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatShortDate(post.data.pubDate)}
+                </time>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section class="sidebar-widget">
+    <h3 class="widget-title">Topics</h3>
+    <div class="widget-tag-cloud">
+      {
+        tags.map((tag) => (
+          <a class="tag-pill" href={`/tags/${tag.slug}/`}>
+            #{tag.name} <span class="widget-tag-count">({tag.count})</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</aside>

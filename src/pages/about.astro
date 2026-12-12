@@ -5,17 +5,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout
   title="About"
   description="About thisis-Blake's Research Log — independent ML engineering and mechanistic experiments run on a home consumer GPU rig."
+  showIntro={true}
+  pageBadge="About This Log"
+  pageTitle="About"
+  pageSubtitle="Independent machine-learning engineering and mechanistic interpretability experiments run on a home consumer GPU rig (1x RTX 4090 + 1x RTX 3090)."
+  withSidebar={true}
 >
-  <article class="prose" style="max-width: var(--measure);">
-    <header class="editorial-intro" style="margin-bottom: 1.75rem;">
-      <h1>About</h1>
-      <p>
-        Independent machine-learning engineering and mechanistic interpretability experiments run on
-        a home consumer GPU rig (1&times; RTX 4090 + 1&times; RTX 3090).
-      </p>
-    </header>
-
-    <h2>What This Blog Is</h2>
+  <article class="floating-page prose">
+    <h2 style="margin-top:0;">What This Blog Is</h2>
     <p>
       Most machine-learning write-ups hide the dead ends and only publish the curves that went up.
       This research log takes the opposite approach: every project starts with explicit hypotheses,

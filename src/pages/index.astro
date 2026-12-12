@@ -9,33 +9,55 @@ const posts = await getPublishedPosts();
 <BaseLayout
   title="thisis-Blake's Research Log"
   description="Independent ML engineering, mechanistic interpretability, gauge symmetry, and llama.cpp quantization experiments — publishing negative kill tests alongside surviving findings."
+  showIntro={true}
+  pageBadge="Independent ML Engineering"
+  pageTitle="thisis-Blake's Research Log"
+  pageSubtitle="Mechanistic dissections, optimizer symmetry breaking, and empirical llama.cpp quantization audits run on consumer GPUs — publishing pre-registered kill tests and negative results alongside surviving wins."
+  withSidebar={true}
 >
-  <section class="editorial-intro">
-    <h1>thisis-Blake&rsquo;s Research Log</h1>
-    <p>
-      Independent machine-learning engineering notes, mechanistic dissections, and low-bit
-      quantization audits run on consumer GPUs. Every write-up reports pre-registered kill tests,
-      exact experimental controls, and negative results on equal footing with surviving wins.
-    </p>
-    <p>
-      All figures, unit tests, and reproduction scripts live in open repositories on{' '}
-      <a href="https://github.com/thisis-Blake" rel="noopener noreferrer">GitHub</a>, and updates
-      are syndicated via <a href="/rss.xml">RSS</a>.
-    </p>
+  <section class="portal-grid" aria-label="Quick navigation">
+    <article class="portal-card">
+      <h2>Projects</h2>
+      <p>
+        End-to-end research programs (Project Theseus, Routh-Audit, and the MoE &times; Quant
+        Bridge) with unit tests and claim ledgers.
+      </p>
+      <a class="gereshes-btn gereshes-btn-sm" href="/projects/">Browse Projects &rarr;</a>
+    </article>
+
+    <article class="portal-card">
+      <h2>Archive</h2>
+      <p>
+        Chronological index of all {posts.length} technical write-ups, figures, and experimental
+        controls in one compact list.
+      </p>
+      <a class="gereshes-btn gereshes-btn-sm" href="/archive/">Open Archive &rarr;</a>
+    </article>
+
+    <article class="portal-card">
+      <h2>Open Code</h2>
+      <p>
+        Reproducible training harnesses, <code>llama.cpp</code> KLD scripts, raw JSON/CSV logs, and
+        RSS syndication.
+      </p>
+      <a
+        class="gereshes-btn gereshes-btn-sm"
+        href="https://github.com/thisis-Blake"
+        rel="noopener noreferrer"
+      >
+        GitHub Repos &rarr;
+      </a>
+    </article>
   </section>
 
   <section aria-labelledby="latest-posts-heading">
-    <div class="section-heading">
-      <h2 id="latest-posts-heading" style="margin:0;font-family:var(--font-sans);font-size:inherit;font-weight:700;color:inherit;">
-        Research Posts
-      </h2>
-      <a href="/posts/" style="font-size:0.8rem;text-transform:none;letter-spacing:0;font-weight:500;">
-        All posts &rarr;
-      </a>
+    <div class="section-bar">
+      <h2 id="latest-posts-heading">Latest Research Posts</h2>
+      <a href="/posts/">All {posts.length} posts &rarr;</a>
     </div>
 
-    <ul class="post-list">
+    <div class="post-card-grid">
       {posts.map((post) => <PostCard post={post} />)}
-    </ul>
+    </div>
   </section>
 </BaseLayout>

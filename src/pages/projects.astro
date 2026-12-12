@@ -5,17 +5,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout
   title="Projects"
   description="Open research repositories and empirical ML engineering projects by thisis-Blake: Project Theseus, Routh-Audit, and the Local MoE x Quantization Bridge."
+  showIntro={true}
+  pageBadge="Open Research Programs"
+  pageTitle="Projects"
+  pageSubtitle="Focused empirical research programs executed end-to-end on consumer GPUs, backed by unit tests, raw JSON/CSV measurements, and honest claim ledgers."
+  withSidebar={true}
 >
-  <section class="editorial-intro">
-    <h1>Projects</h1>
-    <p>
-      Focused empirical research programs executed end-to-end on consumer GPUs, backed by unit
-      tests, raw JSON/CSV measurements, and honest claim ledgers.
-    </p>
-  </section>
-
   <div class="project-list">
-    <article class="project-entry">
+    <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Project Theseus</h2>
         <span class="project-status">Tracks 1&ndash;10 &middot; 131 Unit Tests</span>
@@ -35,14 +32,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a class="tag-pill" href="/tags/theseus/">#Theseus</a>
       </div>
       <div class="project-links">
-        <a href="https://github.com/thisis-Blake/Theseus" rel="noopener noreferrer">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/theseus-modular-moe-cartridges/">
+          Read Flagship Post &rarr;
+        </a>
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/Theseus"
+          rel="noopener noreferrer"
+        >
           GitHub Repository &rarr;
         </a>
-        <a href="/posts/theseus-modular-moe-cartridges/">Read Flagship Post &rarr;</a>
       </div>
     </article>
 
-    <article class="project-entry">
+    <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Routh-Audit (Weight &amp; Gauge Quantization Audit)</h2>
         <span class="project-status">Parts A&ndash;D &middot; 62 Unit Tests</span>
@@ -64,15 +67,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
       </div>
       <div class="project-links">
-        <a href="https://github.com/thisis-Blake/weight-quant-audit" rel="noopener noreferrer">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/routh-audit-gguf-quantization/">
+          Read Parts A&ndash;C &rarr;
+        </a>
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/gauge-symmetry-two-key-outlier-law/">
+          Read Part D &rarr;
+        </a>
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/weight-quant-audit"
+          rel="noopener noreferrer"
+        >
           GitHub Repository &rarr;
         </a>
-        <a href="/posts/routh-audit-gguf-quantization/">Read Parts A&ndash;C &rarr;</a>
-        <a href="/posts/gauge-symmetry-two-key-outlier-law/">Read Part D &rarr;</a>
       </div>
     </article>
 
-    <article class="project-entry">
+    <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Local MoE &times; Quantization Bridge</h2>
         <span class="project-status">OLMoE-1B-7B &middot; Scale-Up In Progress</span>
@@ -95,13 +106,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
       </div>
       <div class="project-links">
-        <a href="/posts/zero-byte-moe-router-recalibration-and-muon-quant/">
+        <a
+          class="gereshes-btn gereshes-btn-sm"
+          href="/posts/zero-byte-moe-router-recalibration-and-muon-quant/"
+        >
           Read Bridge Post &rarr;
         </a>
-        <a href="https://github.com/thisis-Blake/Theseus" rel="noopener noreferrer">
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/Theseus"
+          rel="noopener noreferrer"
+        >
           Theseus Code &rarr;
         </a>
-        <a href="https://github.com/thisis-Blake/weight-quant-audit" rel="noopener noreferrer">
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/weight-quant-audit"
+          rel="noopener noreferrer"
+        >
           Routh-Audit Code &rarr;
         </a>
       </div>

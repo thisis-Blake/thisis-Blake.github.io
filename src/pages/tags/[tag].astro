@@ -29,16 +29,18 @@ const { tagName, posts } = Astro.props;
 <BaseLayout
   title={`Tag: #${tagName}`}
   description={`Research posts tagged #${tagName} on thisis-Blake's Research Log.`}
+  showIntro={true}
+  pageBadge="Topic Filter"
+  pageTitle={`#${tagName}`}
+  pageSubtitle={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} tagged #${tagName}.`}
+  withSidebar={true}
 >
-  <section class="editorial-intro">
-    <h1>#{tagName}</h1>
-    <p>
-      {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged <code>#{tagName}</code>.{' '}
-      <a href="/tags/">View all tags &rarr;</a>
-    </p>
-  </section>
+  <div class="section-bar">
+    <h2>Tagged Posts</h2>
+    <a href="/tags/">All tags &rarr;</a>
+  </div>
 
-  <ul class="post-list">
+  <div class="post-card-grid">
     {posts.map((post) => <PostCard post={post} />)}
-  </ul>
+  </div>
 </BaseLayout>

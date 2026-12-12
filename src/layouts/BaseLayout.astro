@@ -1,8 +1,10 @@
 ---
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
+import type { MarkdownHeading } from 'astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Sidebar from '../components/Sidebar.astro';
 
 interface Props {
   title: string;
@@ -10,7 +12,13 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   pubDate?: Date;
-  mainClass?: string;
+  pageTitle?: string;
+  pageSubtitle?: string;
+  pageBadge?: string;
+  showIntro?: boolean;
+  withSidebar?: boolean;
+  headings?: MarkdownHeading[];
+  currentPostId?: string;
 }
 
 const {
@@ -19,7 +27,13 @@ const {
   ogImage = '/images/theseus-modular-moe-cartridges/track8_fig1_pareto_and_routing_heatmaps.png',
   ogType = 'website',
   pubDate,
-  mainClass = '',
+  pageTitle,
+  pageSubtitle,
+  pageBadge,
+  showIntro = false,
+  withSidebar = true,
+  headings = [],
+  currentPostId,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://thisis-blake.github.io');
@@ -61,7 +75,7 @@ const fullTitle =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Prevent flash of incorrect theme; default is crisp paper-white light -->
+    <!-- Prevent flash of incorrect theme; default is crisp Gereshes white-card light -->
     <script is:inline>
       (function () {
         try {
@@ -74,11 +88,32 @@ const fullTitle =
     </script>
   </head>
   <body>
-    <Header currentPath={Astro.url.pathname} />
-    <main class={mainClass}>
-      <slot />
-    </main>
-    <Footer />
+    <div id="body-core" class="site-sheet">
+      <Header currentPath={Astro.url.pathname} />
+
+      {
+        showIntro && (
+          <section class="gereshes-intro" aria-label="Page introduction">
+            <div class="gereshes-intro-card">
+              {pageBadge && <span class="intro-badge">{pageBadge}</span>}
+              <h1 class="intro-title">{pageTitle ?? title}</h1>
+              {pageSubtitle && <p class="intro-subtitle">{pageSubtitle}</p>}
+            </div>
+          </section>
+        )
+      }
+
+      <div class="site-content-canvas">
+        <div class={`layout-shell ${withSidebar ? 'has-sidebar-left' : 'no-sidebar'}`}>
+          {withSidebar && <Sidebar headings={headings} currentPostId={currentPostId} />}
+          <main class="main-column">
+            <slot />
+          </main>
+        </div>
+      </div>
+
+      <Footer />
+    </div>
 
     <!-- Accessible click-to-zoom lightbox for research figures -->
     <dialog class="lightbox" id="figure-lightbox" aria-label="Full resolution figure viewer">
@@ -95,7 +130,7 @@ const fullTitle =
         function syncLabel() {
           if (!btn) return;
           var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-          btn.textContent = dark ? 'Light' : 'Dark';
+          btn.textContent = dark ? 'Light Mode' : 'Dark Mode';
           btn.setAttribute('aria-pressed', String(dark));
         }
         syncLabel();

@@ -18,43 +18,45 @@ const years = Array.from(byYear.keys()).sort((a, b) => b - a);
 <BaseLayout
   title="Archive"
   description="Chronological archive of all research posts on thisis-Blake's Research Log."
+  showIntro={true}
+  pageBadge="Chronological Index"
+  pageTitle="Archive"
+  pageSubtitle={`Chronological index of all ${posts.length} published research notes.`}
+  withSidebar={true}
 >
-  <section class="editorial-intro">
-    <h1>Archive</h1>
-    <p>Chronological index of all {posts.length} published research notes.</p>
-  </section>
-
-  {
-    years.map((year) => {
-      const yearPosts = byYear.get(year) ?? [];
-      return (
-        <section aria-labelledby={`year-${year}`}>
-          <h2 class="archive-year" id={`year-${year}`}>
-            {year}
-          </h2>
-          <ul class="archive-list">
-            {yearPosts.map((post) => (
-              <li class="archive-row">
-                <time class="archive-date" datetime={post.data.pubDate.toISOString()}>
-                  {formatShortDate(post.data.pubDate)}
-                </time>
-                <div>
-                  <a href={`/posts/${post.id}/`} style="font-weight:600;">
-                    {post.data.title}
-                  </a>
-                  <div class="tag-row" style="margin-top:0.3rem;">
-                    {post.data.tags.map((tag) => (
-                      <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
-                        #{tag}
-                      </a>
-                    ))}
+  <div class="floating-page">
+    {
+      years.map((year) => {
+        const yearPosts = byYear.get(year) ?? [];
+        return (
+          <section aria-labelledby={`year-${year}`}>
+            <h2 class="archive-year" id={`year-${year}`}>
+              {year}
+            </h2>
+            <ul class="archive-list">
+              {yearPosts.map((post) => (
+                <li class="archive-row">
+                  <time class="archive-date" datetime={post.data.pubDate.toISOString()}>
+                    {formatShortDate(post.data.pubDate)}
+                  </time>
+                  <div>
+                    <a href={`/posts/${post.id}/`} class="archive-link">
+                      {post.data.title}
+                    </a>
+                    <div class="tag-row" style="margin-top:0.35rem;">
+                      {post.data.tags.map((tag) => (
+                        <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+                          #{tag}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      );
-    })
-  }
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
 </BaseLayout>

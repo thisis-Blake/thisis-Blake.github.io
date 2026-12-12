@@ -9,16 +9,13 @@ const posts = await getPublishedPosts();
 <BaseLayout
   title="Posts"
   description="All research posts from thisis-Blake's Research Log on MoE architectures, gauge symmetry, Muon optimization, and llama.cpp quantization."
+  showIntro={true}
+  pageBadge={`${posts.length} Published Notes`}
+  pageTitle="Research Posts"
+  pageSubtitle="Long-form technical reports covering mechanistic interpretability, optimizer symmetry breaking, and empirical llama.cpp quantization audits."
+  withSidebar={true}
 >
-  <section class="editorial-intro">
-    <h1>Posts</h1>
-    <p>
-      Long-form technical reports covering mechanistic interpretability, optimizer symmetry
-      breaking, and empirical <code>llama.cpp</code> quantization audits ({posts.length} published).
-    </p>
-  </section>
-
-  <ul class="post-list">
+  <div class="post-card-grid">
     {posts.map((post) => <PostCard post={post} />)}
-  </ul>
+  </div>
 </BaseLayout>

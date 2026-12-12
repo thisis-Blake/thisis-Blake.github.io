@@ -9,20 +9,22 @@ const tags = collectTags(posts);
 <BaseLayout
   title="Tags"
   description="Browse research posts by topic tag on thisis-Blake's Research Log."
+  showIntro={true}
+  pageBadge={`${tags.length} Topics`}
+  pageTitle="Tags"
+  pageSubtitle={`Browse all ${posts.length} research posts grouped by topic.`}
+  withSidebar={true}
 >
-  <section class="editorial-intro">
-    <h1>Tags</h1>
-    <p>Browse all {posts.length} research posts grouped by topic ({tags.length} tags).</p>
-  </section>
-
-  <div class="tag-cloud">
-    {
-      tags.map((tag) => (
-        <a class="tag-cloud-item" href={`/tags/${tag.slug}/`}>
-          <span>#{tag.name}</span>
-          <span class="tag-count">({tag.count})</span>
-        </a>
-      ))
-    }
+  <div class="floating-page">
+    <div class="tag-cloud" style="margin-top: 0;">
+      {
+        tags.map((tag) => (
+          <a class="tag-cloud-item" href={`/tags/${tag.slug}/`}>
+            <span>#{tag.name}</span>
+            <span class="tag-count">({tag.count})</span>
+          </a>
+        ))
+      }
+    </div>
   </div>
 </BaseLayout>

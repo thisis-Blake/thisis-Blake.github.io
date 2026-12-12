@@ -17,37 +17,45 @@ const readingMinutes = estimateReadingTime(post.body);
 const postHref = `/posts/${post.id}/`;
 ---
 
-<li class={`post-item ${showThumb && data.heroImage ? 'has-thumb' : ''}`}>
-  <div>
-    <div class="post-item-meta">
-      <span class="category-badge">{data.category}</span>
+<article class="post-card">
+  {
+    showThumb && data.heroImage && (
+      <header class="post-card-media">
+        <a class="post-card-thumb" href={postHref} aria-label={`Read ${data.title}`}>
+          <img src={data.heroImage} alt={data.heroAlt} loading="lazy" decoding="async" />
+        </a>
+        <span class="post-card-cat">{data.category}</span>
+      </header>
+    )
+  }
+
+  <div class="post-card-body">
+    <h2 class="post-card-title">
+      <a href={postHref}>{data.title}</a>
+    </h2>
+
+    <div class="post-card-meta">
       <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
       <span aria-hidden="true">&middot;</span>
       <span>{readingMinutes} min read</span>
     </div>
 
-    <h2 class="post-item-title">
-      <a href={postHref}>{data.title}</a>
-    </h2>
+    <p class="post-card-excerpt">{data.abstract}</p>
 
-    <p class="post-item-abstract">{data.abstract}</p>
+    <div class="post-card-footer">
+      <div class="tag-row">
+        {
+          data.tags.slice(0, 3).map((tag) => (
+            <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+              #{tag}
+            </a>
+          ))
+        }
+      </div>
 
-    <div class="tag-row">
-      {
-        data.tags.map((tag) => (
-          <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
-            #{tag}
-          </a>
-        ))
-      }
+      <a class="gereshes-btn" href={postHref}>
+        Read More <span aria-hidden="true">&rarr;</span>
+      </a>
     </div>
   </div>
-
-  {
-    showThumb && data.heroImage && (
-      <a class="post-thumb-link" href={postHref} aria-label={`Read ${data.title}`}>
-        <img src={data.heroImage} alt={data.heroAlt} loading="lazy" decoding="async" />
-      </a>
-    )
-  }
-</li>
+</article>
