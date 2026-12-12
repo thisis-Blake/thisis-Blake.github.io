@@ -14,6 +14,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <div class="project-list">
     <article class="floating-page project-entry">
       <div class="project-entry-header">
+        <h2>The Muon Quantization Flip</h2>
+        <span class="project-status">45M &rarr; 185M MoE &rarr; 1.4B (1T Tokens)</span>
+      </div>
+      <p>
+        Auditing real public 1.4B models trained up to 1 trillion tokens (<code>OSP-1.4B</code>) in
+        unmodified <code>llama.cpp</code> reveals a clean 180-degree split between local and
+        datacenter quantization: outlier-free Muon crushes Adam on <code>W4A4</code> (<code>PPL 74.6</code>{' '}
+        vs. Adam&rsquo;s collapsed <code>90,647</code>) and <code>W8A8</code>, yet loses{' '}
+        <code>2.7x&ndash;6.9x</code> on local <code>llama.cpp</code> <code>+imatrix</code> GGUFs
+        because smooth activations erase the channel spikes that <code>--imatrix</code> relies on.
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/muon/">#Muon</a>
+        <a class="tag-pill" href="/tags/quantization/">#Quantization</a>
+        <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
+        <a class="tag-pill" href="/tags/gguf/">#GGUF</a>
+      </div>
+      <div class="project-links">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/muon-quantization-flip/">
+          Read Post &rarr;
+        </a>
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/muon-quantization-flip"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository &rarr;
+        </a>
+      </div>
+    </article>
+
+    <article class="floating-page project-entry">
+      <div class="project-entry-header">
         <h2>Project Theseus</h2>
         <span class="project-status">Tracks 1&ndash;10 &middot; 131 Unit Tests</span>
       </div>
@@ -48,17 +81,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Routh-Audit (Weight &amp; Gauge Quantization Audit)</h2>
-        <span class="project-status">Parts A&ndash;D &middot; 62 Unit Tests</span>
+        <span class="project-status">Parts A&ndash;E &middot; 62 Unit Tests</span>
       </div>
       <p>
-        A four-part audit connecting continuous bilinear gauge symmetries in Transformer attention
-        and SwiGLU MLPs to optimizer dynamics (SGD-Momentum vs. AdamW vs. Muon), activation
-        outliers, and real <code>llama.cpp</code> GGUF quantization. Includes the{' '}
+        A five-part compilation connecting continuous bilinear gauge symmetries in Transformer
+        attention and SwiGLU MLPs to optimizer dynamics (SGD-Momentum vs. AdamW vs. Muon),
+        activation outliers, and real <code>llama.cpp</code> GGUF quantization. Includes the{' '}
         <code>48/48</code> Hadamard <code>R1</code> failure on weight-only k-quants, the{' '}
         <code>IQ3_S</code> last-layers <code>q4_K</code> Pareto win, the upstream{' '}
-        <code>llama-quantize --tensor-type</code> counter-shift bug, Horizontal AdamW
-        falsification, and the Two-Key <em>O</em>(<em>d</em>) symmetry-breaking law collapsing
-        final-layer kurtosis <code>121x&ndash;258x</code>.
+        <code>llama-quantize --tensor-type</code> counter-shift bug, the Two-Key <em>O</em>(<em>d</em>){' '}
+        exit-spike fix (<code>121x&ndash;258x</code> kurtosis drop), and Part E&rsquo;s 1.4B
+        <code>OSP-1.4B</code> Adam vs. Muon quantization sign flip.
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/quantization/">#Quantization</a>
@@ -86,18 +119,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Local MoE &times; Quantization Bridge</h2>
-        <span class="project-status">OLMoE-1B-7B &middot; Scale-Up In Progress</span>
+        <span class="project-status">Completed &middot; OLMoE-1B-7B &amp; Qwen4-35B-A3B</span>
       </div>
       <p>
         Joint kill-test campaign combining Theseus and Routh-Audit across four concrete engineering
         decisions: shipping zero-byte folded <code>r=16</code> post-quantization MoE router
-        recalibration in unmodified <code>llama.cpp</code> (<code>0</code> extra bytes,{' '}
-        <code>0.0 ms</code> tax), running the flat-router control that honestly beats Track
-        10A-c&rsquo;s 2-level Switchboard, killing per-expert <code>INT4/INT2</code> GGUF rewrites
-        for generalists, and uncovering the 180-degree AdamW vs. Muon sign flip between weight-only{' '}
-        <code>W2/3/4A16</code> and activation-quantized <code>W4A4</code>. Scale-up verification on{' '}
-        <code>OSP-1.4B</code> (100B/1T tokens) and <code>Qwen4-35B-A3B</code> is currently in
-        progress.
+        recalibration in unmodified <code>llama.cpp</code> (<code>-4.1%</code> to <code>-6.3%</code>{' '}
+        on <code>OLMoE Q2_K</code> at <code>0</code> extra bytes, cleanly saturating to null on
+        modern dynamic 256E <code>Qwen4-35B-A3B</code>), running the flat-router control that beats
+        Track 10A-c&rsquo;s 2-level Switchboard, killing per-expert <code>INT4/INT2</code> GGUF
+        rewrites for generalists, and uncovering the 180-degree AdamW vs. Muon sign flip now
+        verified up to 1.4B / 1T-token scale.
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/moe/">#MoE</a>
