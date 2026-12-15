@@ -8,6 +8,9 @@ heroImage: "/images/olmoe-cartridge-vs-lora/olmoe_killtest_llamacpp_speed_and_kl
 heroAlt: "Unmodified llama.cpp decode/prefill throughput and IQ3_S English WikiText-2 KLD comparing frozen-core MoE skill cartridges against 1x and 2x runtime --lora and merged LoRA."
 repoUrl: "https://github.com/thisis-Blake/Theseus"
 repoLabel: "thisis-Blake/Theseus"
+featured: true
+featuredOrder: 2
+verdict: "Appending +2 frozen-core experts/layer (+87 MB at IQ3_S, 0.0 base drift) on OLMoE-1B-7B clears all 3 pre-registered kill-test bars: beating 2x --lora on SQL/Spanish composition with 4.1x–4.6x less English KLD and 1.40x faster decode."
 hardwareNote: "Hardware: consumer GPU rig (RTX 3090 for PyTorch BF16 training, RTX 4090 for unmodified llama.cpp v1.1.1 GGUF quantization, 16,320-token KLD, downstream greedy evals, and llama-bench)."
 abstract: "Earlier Project Theseus cartridge wins lived on a 185M toy MoE trained from scratch. This pre-registered kill test moves to a real pretrained 6.92B MoE (allenai/OLMoE-1B-7B-0924-Instruct, 16L x 64E top-8) executing natively in unmodified llama.cpp. Appending +2 frozen-core experts per layer (+87 MB at IQ3_S, exact 0.0 drift on all 6.92B base parameters) clears all three PASS bars: beating r=16 LoRA on real Text-to-SQL and EN->ES translation, strictly dominating both 2x runtime --lora and merged LoRA-AB on 2-skill composition (4.1x-4.6x less English KLD drift; 32% vs 18% GSM8K vs merged LoRA), and running 1.40x faster decode / 1.55x faster prefill than 2x --lora with 0.0% marginal latency per added skill."
 tldr:

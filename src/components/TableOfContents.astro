@@ -11,19 +11,36 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 {
-  items.length > 0 && (
-    <nav
-      class={variant === 'sidebar' ? 'toc-sidebar' : 'toc-inline'}
-      aria-label="Table of contents"
-    >
-      <p class="toc-title">Contents</p>
-      <ol class="toc-list">
-        {items.map((h) => (
-          <li class={h.depth === 3 ? 'toc-item-d3' : 'toc-item-d2'}>
-            <a href={`#${h.slug}`}>{h.text}</a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
+  items.length > 0 &&
+    (variant === 'sidebar' ? (
+      <nav
+        class="toc-sidebar"
+        aria-label="Table of contents"
+        data-toc-sidebar="true"
+      >
+        <p class="toc-title">On This Page</p>
+        <ol class="toc-list">
+          {items.map((h) => (
+            <li class={h.depth === 3 ? 'toc-item-d3' : 'toc-item-d2'}>
+              <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    ) : (
+      <details class="toc-inline" open>
+        <summary class="toc-inline-summary">Contents ({items.length} sections)</summary>
+        <nav aria-label="Table of contents">
+          <ol class="toc-list">
+            {items.map((h) => (
+              <li class={h.depth === 3 ? 'toc-item-d3' : 'toc-item-d2'}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+    ))
 }

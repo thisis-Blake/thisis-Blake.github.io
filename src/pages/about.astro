@@ -4,22 +4,43 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="About"
-  description="About thisis-Blake's Research Log — independent ML engineering and mechanistic experiments run on a home consumer GPU rig."
+  description="About thisis-Blake's Research Log — independent empirical ML engineering, quantization audits, evolutionary RL, and local coding harnesses on consumer GPUs."
   showIntro={true}
-  pageBadge="About This Log"
+  pageBadge="About This Lab"
   pageTitle="About"
-  pageSubtitle="Independent machine-learning engineering and mechanistic interpretability experiments run on a home consumer GPU rig (1x RTX 4090 + 1x RTX 3090)."
+  pageSubtitle="Independent machine-learning engineering, quantization audits, evolutionary RL experiments, and local multi-agent coding harnesses run on consumer 24 GB GPUs (1x RTX 4090 + 1x RTX 3090)."
   withSidebar={true}
 >
   <article class="floating-page prose">
-    <h2 style="margin-top:0;">What This Blog Is</h2>
+    <h2 style="margin-top:0;">What This Research Log Is</h2>
     <p>
-      Most machine-learning write-ups hide the dead ends and only publish the curves that went up.
-      This research log takes the opposite approach: every project starts with explicit hypotheses,
+      Most machine-learning write-ups hide the dead ends and publish only the curves that went up.
+      This log takes the opposite approach: every program begins with explicit hypotheses,
       unit-tested invariants, and pre-registered kill tests, and publishes{' '}
       <strong>both the ideas that died cleanly and the narrower findings that survived</strong>,
-      together with reproducible code and raw logs.
+      together with reproducible measurements and honest trade-off tables.
     </p>
+
+    <h2>Active Research Pillars</h2>
+    <ul>
+      <li>
+        <strong>LLM Quantization, Optimizer Geometry &amp; MoE Modularity:</strong> Auditing
+        continuous gauge symmetries, Muon vs. AdamW quantization mechanics, and frozen-core MoE
+        skill cartridges in unmodified <code>llama.cpp</code> (<a href="/posts/muon-quantization-flip/">Muon Quantization Flip</a>,{' '}
+        <a href="/posts/olmoe-cartridge-vs-lora/">OLMoE-1B-7B Cartridges</a>,{' '}
+        <a href="/posts/routh-audit-gguf-quantization/">Routh-Audit</a>).
+      </li>
+      <li>
+        <strong>Evolutionary RL, ALife &amp; Adversarial Self-Audits:</strong> Pre-registered
+        multi-seed studies mapping learning-vs-evolution phase boundaries (<a href="/posts/mapping-the-baldwin-effect/">Mapping the Baldwin Effect</a>)
+        and deterministic self-replications of published security detectors (<a href="/posts/dow-revisited-dga-detection/">DOW Revisited</a>).
+      </li>
+      <li>
+        <strong>Local Multi-Agent Coding Harnesses:</strong> Building and benchmarking two-tier
+        local coding workflows (planner &rarr; scoped sandbox worker &rarr; deterministic host gate)
+        with paired A/B lever tests on consumer GPUs (<a href="/posts/local-coder-v2-harness/">Local-Coder v2</a>).
+      </li>
+    </ul>
 
     <h2>Experimental Habits</h2>
     <ul>
@@ -37,18 +58,30 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <code>fp64</code> before any GPU training starts.
       </li>
       <li>
-        <strong>Claim Ledgers &amp; Honest Caveats:</strong> Every post ends with a compact ledger
-        marking which findings are replicated, which are single-seed small-scale mechanisms, and
-        which were cleanly falsified &mdash; plus direct attribution to closely related prior work.
+        <strong>Paired interleaved A/B benchmarks &amp; deterministic gates:</strong> Agent and
+        harness changes are tested one lever at a time with interleaved control/treatment trials,
+        separate strict inside-cap vs. graded-at-cap reporting, bootstrap intervals, and exact sign
+        tests &mdash; never trusting a model&rsquo;s self-report over host-verified diffs.
+      </li>
+      <li>
+        <strong>Claim Ledgers &amp; Honest Caveats:</strong> Every post closes with a compact
+        ledger distinguishing replicated results from small-scale mechanisms and cleanly falsified
+        hypotheses, plus direct attribution to closely related prior work.
       </li>
     </ul>
 
-    <h2>Links</h2>
+    <h2>Public Repositories &amp; Feeds</h2>
     <ul>
       <li>
-        GitHub:{' '}
+        GitHub Profile:{' '}
         <a href="https://github.com/thisis-Blake" rel="noopener noreferrer">
           github.com/thisis-Blake
+        </a>
+      </li>
+      <li>
+        Muon Quantization Flip:{' '}
+        <a href="https://github.com/thisis-Blake/muon-quantization-flip" rel="noopener noreferrer">
+          github.com/thisis-Blake/muon-quantization-flip
         </a>
       </li>
       <li>
@@ -64,7 +97,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </a>
       </li>
       <li>
-        Syndication: <a href="/rss.xml">RSS Feed (/rss.xml)</a>
+        Mapping the Baldwin Effect:{' '}
+        <a href="https://github.com/thisis-Blake/baldwin-effect" rel="noopener noreferrer">
+          github.com/thisis-Blake/baldwin-effect
+        </a>
+      </li>
+      <li>
+        DOW Revisited:{' '}
+        <a href="https://github.com/thisis-Blake/dow-revisited" rel="noopener noreferrer">
+          github.com/thisis-Blake/dow-revisited
+        </a>
+      </li>
+      <li>
+        Syndication: <a href="/rss.xml">RSS Feed (/rss.xml)</a> &middot;{' '}
+        <a href="/projects/">Projects Overview</a>
       </li>
     </ul>
   </article>

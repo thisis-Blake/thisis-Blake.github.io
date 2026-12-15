@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: "thisis-Blake's Research Log",
     description:
-      'Independent ML engineering, mechanistic interpretability, gauge symmetry, and llama.cpp quantization notes.',
+      'Independent empirical ML engineering on consumer GPUs: llama.cpp quantization & MoE mechanics, evolutionary RL, and local multi-agent coding harnesses.',
     site: context.site ?? 'https://thisis-blake.github.io',
     items: posts.map((post) => ({
       title: post.data.title,

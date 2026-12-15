@@ -9,15 +9,19 @@ import {
 interface Props {
   post: PostEntry;
   showThumb?: boolean;
+  variant?: 'default' | 'featured';
+  headingLevel?: 'h2' | 'h3';
 }
 
-const { post, showThumb = true } = Astro.props;
+const { post, showThumb = true, variant = 'default', headingLevel = 'h2' } = Astro.props;
+const HeadingTag = headingLevel;
 const { data } = post;
 const readingMinutes = estimateReadingTime(post.body);
 const postHref = `/posts/${post.id}/`;
+const isFeatured = variant === 'featured';
 ---
 
-<article class="post-card">
+<article class={`post-card ${isFeatured ? 'post-card-featured' : ''}`}>
   {
     showThumb && data.heroImage && (
       <header class="post-card-media">
@@ -30,9 +34,9 @@ const postHref = `/posts/${post.id}/`;
   }
 
   <div class="post-card-body">
-    <h2 class="post-card-title">
+    <HeadingTag class="post-card-title">
       <a href={postHref}>{data.title}</a>
-    </h2>
+    </HeadingTag>
 
     <div class="post-card-meta">
       <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
@@ -40,7 +44,17 @@ const postHref = `/posts/${post.id}/`;
       <span>{readingMinutes} min read</span>
     </div>
 
-    <p class="post-card-excerpt">{data.abstract}</p>
+    {
+      data.verdict ? (
+        <p class="post-card-verdict">
+          <span class="verdict-kicker">Key finding:</span> {data.verdict}
+        </p>
+      ) : (
+        <p class="post-card-excerpt">{data.abstract}</p>
+      )
+    }
+
+    {!isFeatured && data.verdict && <p class="post-card-excerpt">{data.abstract}</p>}
 
     <div class="post-card-footer">
       <div class="tag-row">
@@ -53,8 +67,8 @@ const postHref = `/posts/${post.id}/`;
         }
       </div>
 
-      <a class="gereshes-btn" href={postHref}>
-        Read More <span aria-hidden="true">&rarr;</span>
+      <a class="gereshes-btn gereshes-btn-sm" href={postHref}>
+        {isFeatured ? 'Read Report' : 'Read More'} <span aria-hidden="true">&rarr;</span>
       </a>
     </div>
   </div>

@@ -14,6 +14,7 @@ interface Props {
 
 const { headings = [], currentPostId } = Astro.props;
 const allPosts = await getPublishedPosts();
+const recentPosts = allPosts.slice(0, 5);
 const tags = collectTags(allPosts);
 const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
 ---
@@ -28,11 +29,11 @@ const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
   }
 
   <section class="sidebar-widget">
-    <h3 class="widget-title">Research Log</h3>
+    <h2 class="widget-title">Research Log</h2>
     <p class="widget-text">
-      Independent ML engineering, mechanistic interpretability, and{' '}
-      <code>llama.cpp</code> quantization audits run on consumer GPUs &mdash; publishing negative
-      kill tests alongside surviving results.
+      Empirical LLM quantization &amp; MoE mechanics in <code>llama.cpp</code>, evolutionary RL
+      phase maps, and local multi-agent coding harnesses &mdash; publishing negative kill tests
+      alongside surviving wins.
     </p>
     <div class="widget-btn-row">
       <a class="gereshes-btn gereshes-btn-sm" href="/about/">About</a>
@@ -48,10 +49,13 @@ const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
   </section>
 
   <section class="sidebar-widget">
-    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget-title-row">
+      <h2 class="widget-title">Recent Posts</h2>
+      <a class="widget-more-link" href="/archive/">All {allPosts.length} &rarr;</a>
+    </div>
     <ul class="widget-post-list">
       {
-        allPosts.map((post) => {
+        recentPosts.map((post) => {
           const isCurrent = post.id === currentPostId;
           return (
             <li class={isCurrent ? 'is-current' : undefined}>
@@ -69,10 +73,13 @@ const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
   </section>
 
   <section class="sidebar-widget">
-    <h3 class="widget-title">Topics</h3>
+    <div class="widget-title-row">
+      <h2 class="widget-title">Topics</h2>
+      <a class="widget-more-link" href="/tags/">All &rarr;</a>
+    </div>
     <div class="widget-tag-cloud">
       {
-        tags.map((tag) => (
+        tags.slice(0, 10).map((tag) => (
           <a class="tag-pill" href={`/tags/${tag.slug}/`}>
             #{tag.name} <span class="widget-tag-count">({tag.count})</span>
           </a>

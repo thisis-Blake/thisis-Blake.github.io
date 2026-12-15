@@ -8,6 +8,7 @@ heroImage: "/images/gauge-symmetry-two-key-outlier-law/part_d_exp2_symmetry_casc
 heroAlt: "Experiment 2 14-arm ablation ladder proving the Two-Key O(d) symmetry-breaking cascade across Muon and fp32 SGD, collapsing L5 and final_ln kurtosis by 121x-275x."
 repoUrl: "https://github.com/thisis-Blake/weight-quant-audit"
 repoLabel: "thisis-Blake/weight-quant-audit"
+verdict: "Falsifies Horizontal AdamW across 18 runs, proves the Two-Key O(d) symmetry-breaking law where untying lm_head under Muon cuts exit kurtosis 121x–258x, and kills GQA KV-cache equalization across 58 Qwen2.5-7B runs."
 hardwareNote: "Trained and evaluated on consumer 24 GB RTX 3090 / RTX 4090 GPUs (18 Exp 1 runs, 15 Exp 2 runs including the parameter-matched untied_adamw_head control + 14-scheme quantization loop; 58 llama.cpp KV-cache evaluations on Qwen2.5-7B; 63/63 passing CPU/fp64 unit tests)."
 abstract: "Part B of our weight-imbalance audit left two sharp mysteries open: does AdamW's vertical gauge drift actually cause heavy-tailed residual outliers, and why did near-Gaussian Muon (and even exact-Noether fp32 SGD) still spike in kurtosis at the final block and final_ln? Here we resolve both causally — falsifying 'Horizontal AdamW' across 18 runs, proving an exact Two-Key O(d) symmetry-breaking law where untying lm_head under Muon collapses final-layer kurtosis 121x-258x while improving validation loss by -0.139 nats, and running a clean negative kill test on Qwen2.5-7B q4_0 KV-cache equalization."
 tldr:

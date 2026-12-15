@@ -9,6 +9,7 @@ const posts = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     abstract: z.string(),
+    verdict: z.string().optional(),
     tldr: z.array(z.string()).optional(),
     category: z.string(),
     tags: z.array(z.string()),
@@ -17,6 +18,8 @@ const posts = defineCollection({
     repoUrl: z.string().url().optional(),
     repoLabel: z.string().optional(),
     hardwareNote: z.string().optional(),
+    featured: z.boolean().default(false),
+    featuredOrder: z.number().optional(),
     draft: z.boolean().default(false),
   }),
 });

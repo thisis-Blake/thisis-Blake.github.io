@@ -87,6 +87,7 @@ const requiredRoutes = [
   '/posts/olmoe-cartridge-vs-lora/',
   '/posts/dow-revisited-dga-detection/',
   '/posts/mapping-the-baldwin-effect/',
+  '/posts/local-coder-v2-harness/',
 ];
 
 for (const route of requiredRoutes) {
@@ -201,6 +202,7 @@ if (fs.existsSync(rssPath)) {
     'olmoe-cartridge-vs-lora',
     'dow-revisited-dga-detection',
     'mapping-the-baldwin-effect',
+    'local-coder-v2-harness',
   ];
   for (const slug of expectedPostSlugs) {
     if (!rss.includes(`/posts/${slug}/`)) {

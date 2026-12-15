@@ -41,6 +41,6 @@ const { tagName, posts } = Astro.props;
   </div>
 
   <div class="post-card-grid">
-    {posts.map((post) => <PostCard post={post} />)}
+    {posts.map((post) => <PostCard post={post} headingLevel="h3" />)}
   </div>
 </BaseLayout>

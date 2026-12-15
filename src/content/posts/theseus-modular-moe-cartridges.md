@@ -8,6 +8,7 @@ heroImage: "/images/theseus-modular-moe-cartridges/track8_fig1_pareto_and_routin
 heroAlt: "Track 8 Pareto frontier comparing frozen-core MoE skill cartridges against parameter-matched LoRA and full continual learning, alongside multi-skill routing heatmaps."
 repoUrl: "https://github.com/thisis-Blake/Theseus"
 repoLabel: "thisis-Blake/Theseus"
+verdict: "Three intuitive ideas died cleanly (whole-head abliteration, standalone MoE pruning vs. INT4, packing already-known skills), while frozen-core MoE + router-gated attention cartridges beat param-matched LoRA on unseen Spanish (-12.6% PPL) and Python."
 hardwareNote: "Hardware: local consumer GPU rig (1x RTX 4090 + 1x RTX 3090). Models: 45M TinyGPT (8L/8H), 185M TinyMoE (8L/16E top-2), GPT-2 small (124M), Qwen2.5-1.5B-Instruct, and OLMoE-1B-7B-0924-Instruct."
 abstract: "If you map which attention heads and MoE experts are essential, backup groups, or unused, can you turn that map into modular, plug-and-play models on consumer hardware? Across ten experimental tracks with pre-registered kill tests, three intuitive ideas died cleanly (whole-head surgical abliteration, standalone MoE expert pruning vs. INT4, and post-training expert packing on already-known skills), while five mechanistic findings survived and connected into a frozen-core skill cartridge blueprint."
 tldr:

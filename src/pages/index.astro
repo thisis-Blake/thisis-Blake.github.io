@@ -1,63 +1,144 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import { getPublishedPosts } from '../lib/posts';
+import {
+  estimateReadingTime,
+  formatShortDate,
+  getPublishedPosts,
+  slugifyTag,
+} from '../lib/posts';
 
 const posts = await getPublishedPosts();
+const featuredPosts = posts
+  .filter((p) => p.data.featured)
+  .sort((a, b) => (a.data.featuredOrder ?? 99) - (b.data.featuredOrder ?? 99));
 ---
 
 <BaseLayout
   title="thisis-Blake's Research Log"
-  description="Independent ML engineering, mechanistic interpretability, gauge symmetry, and llama.cpp quantization experiments — publishing negative kill tests alongside surviving findings."
-  showIntro={true}
-  pageBadge="Independent ML Engineering"
-  pageTitle="thisis-Blake's Research Log"
-  pageSubtitle="Mechanistic dissections, optimizer symmetry breaking, and empirical llama.cpp quantization audits run on consumer GPUs — publishing pre-registered kill tests and negative results alongside surviving wins."
-  withSidebar={true}
+  description="Independent empirical ML engineering on consumer GPUs: llama.cpp quantization & MoE mechanics, evolutionary RL phase boundaries, and local multi-agent coding harnesses."
+  showIntro={false}
+  withSidebar={false}
 >
-  <section class="portal-grid" aria-label="Quick navigation">
-    <article class="portal-card">
-      <h2>Projects</h2>
-      <p>
-        End-to-end research programs (Project Theseus, Routh-Audit, and the MoE &times; Quant
-        Bridge) with unit tests and claim ledgers.
-      </p>
-      <a class="gereshes-btn gereshes-btn-sm" href="/projects/">Browse Projects &rarr;</a>
-    </article>
+  <section slot="hero" class="gereshes-intro" aria-label="Research lab overview">
+    <div class="gereshes-intro-card hero-lab-card">
+      <div class="hero-lab-top">
+        <span class="intro-badge">Independent Empirical Research Lab &middot; Consumer GPUs</span>
+        <span class="hero-lab-meta">{posts.length} Published Studies &middot; Pre-Registered Kill Tests</span>
+      </div>
 
-    <article class="portal-card">
-      <h2>Archive</h2>
-      <p>
-        Chronological index of all {posts.length} technical write-ups, figures, and experimental
-        controls in one compact list.
-      </p>
-      <a class="gereshes-btn gereshes-btn-sm" href="/archive/">Open Archive &rarr;</a>
-    </article>
+      <h1 class="intro-title hero-lab-title">
+        Empirical LLM Quantization, MoE Mechanics &amp; Local Coding Harnesses
+      </h1>
 
-    <article class="portal-card">
-      <h2>Open Code</h2>
-      <p>
-        Reproducible training harnesses, <code>llama.cpp</code> KLD scripts, raw JSON/CSV logs, and
-        RSS syndication.
+      <p class="hero-lab-copy">
+        I build and stress-test open-weight ML systems on consumer 24&nbsp;GB GPUs: auditing{' '}
+        <code>llama.cpp</code> GGUF quantization and modular MoE skill cartridges, mapping
+        evolutionary RL / ALife phase boundaries, and benchmarking deterministic local multi-agent
+        coding harnesses. Every write-up publishes pre-registered kill tests and negative results
+        alongside surviving wins.
       </p>
-      <a
-        class="gereshes-btn gereshes-btn-sm"
-        href="https://github.com/thisis-Blake"
-        rel="noopener noreferrer"
-      >
-        GitHub Repos &rarr;
-      </a>
-    </article>
+
+      <div class="hero-pillar-row" aria-label="Active research tracks">
+        <span class="hero-pillar">LLM Quantization &amp; MoE Mechanics</span>
+        <span class="hero-pillar">Evolutionary RL &amp; ALife</span>
+        <span class="hero-pillar">Local Multi-Agent Coding Harnesses</span>
+      </div>
+
+      <div class="hero-cta-row">
+        <a class="gereshes-btn" href="#flagship-heading">Flagship Studies &darr;</a>
+        <a class="gereshes-btn gereshes-btn-outline" href="/projects/">Projects</a>
+        <a class="gereshes-btn gereshes-btn-outline" href="/posts/">All {posts.length} Posts</a>
+        <a
+          class="gereshes-btn gereshes-btn-outline"
+          href="https://github.com/thisis-Blake"
+          rel="noopener noreferrer"
+        >
+          GitHub &rarr;
+        </a>
+        <a class="gereshes-btn gereshes-btn-outline" href="/rss.xml">RSS</a>
+      </div>
+    </div>
   </section>
 
-  <section aria-labelledby="latest-posts-heading">
+  {
+    featuredPosts.length > 0 && (
+      <section class="home-section" aria-labelledby="flagship-heading">
+        <div class="section-bar">
+          <div>
+            <h2 id="flagship-heading">Featured &amp; Flagship Research</h2>
+            <p class="section-bar-sub">
+              Four core research lines with scannable empirical verdicts and reproducible measurements.
+            </p>
+          </div>
+          <a href="/projects/">All programs &rarr;</a>
+        </div>
+
+        <div class="post-card-grid featured-card-grid">
+          {featuredPosts.map((post) => (
+            <PostCard post={post} variant="featured" headingLevel="h3" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="home-section" aria-labelledby="chronological-heading">
     <div class="section-bar">
-      <h2 id="latest-posts-heading">Latest Research Posts</h2>
-      <a href="/posts/">All {posts.length} posts &rarr;</a>
+      <div>
+        <h2 id="chronological-heading">Chronological Research Feed</h2>
+        <p class="section-bar-sub">
+          All {posts.length} published write-ups, ordered newest first.
+        </p>
+      </div>
+      <div class="section-bar-links">
+        <a href="/posts/">Card View</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/archive/">Archive</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/tags/">Tags</a>
+      </div>
     </div>
 
-    <div class="post-card-grid">
-      {posts.map((post) => <PostCard post={post} />)}
-    </div>
+    <ol class="feed-list">
+      {
+        posts.map((post) => {
+          const mins = estimateReadingTime(post.body);
+          const href = `/posts/${post.id}/`;
+          return (
+            <li class="feed-item">
+              <div class="feed-item-meta">
+                <time class="feed-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatShortDate(post.data.pubDate)}
+                </time>
+                <span class="category-badge">{post.data.category}</span>
+                <span class="feed-readtime">{mins} min read</span>
+              </div>
+
+              <h3 class="feed-item-title">
+                <a href={href}>{post.data.title}</a>
+              </h3>
+
+              <p class="feed-item-verdict">
+                {post.data.verdict ?? post.data.abstract}
+              </p>
+
+              <div class="feed-item-footer">
+                <div class="tag-row">
+                  {post.data.tags.slice(0, 4).map((tag) => (
+                    <a class="tag-pill" href={`/tags/${slugifyTag(tag)}/`}>
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+                <a class="feed-read-link" href={href}>
+                  Read note <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
   </section>
 </BaseLayout>

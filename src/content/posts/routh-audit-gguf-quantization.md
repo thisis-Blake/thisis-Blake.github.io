@@ -8,6 +8,7 @@ heroImage: "/images/routh-audit-gguf-quantization/part_c_swiglu_imatrix.png"
 heroAlt: "Track 2b SwiGLU down_proj column L2 equalization KL-divergence reductions across Q2_K, Q3_K_S, Q3_K_M, IQ2_M, and Q4_K_M on Qwen2.5-7B and Llama-3.1-8B with and without imatrix."
 repoUrl: "https://github.com/thisis-Blake/weight-quant-audit"
 repoLabel: "thisis-Blake/weight-quant-audit"
+verdict: "Falsifies offline Hadamard R1 rotation (48/48 worse on weight-only k-quants) and SVD-LoRA, uncovers a 1-to-3 layer IQ3_S q4_K Pareto win, and identifies an upstream llama-quantize counter-shift bug."
 hardwareNote: "Evaluated with llama.cpp (server-cuda-v1.1.1) on 16,320 scored tokens per corpus (WikiText-2 test + Python code) against exact BF16 reference logits. Models: Pythia-160M, 44.75M ExactSymmetryGPT, Qwen2.5-7B, Llama-3.1-8B, and Qwen4-35B-A3B."
 abstract: "Continuous reparameterization ('gauge') symmetries in Transformer bilinear weights induce conserved Noether charges under continuous gradient flow, which discrete optimizers break in radically different ways. In this three-part empirical audit, we measure gauge imbalance across Pythia-160M pretraining, compare SGD-Momentum, AdamW, and Muon on a 44.75M Transformer, and ruthlessly test what actually moves the real llama.cpp GGUF quantization frontier — falsifying attention rebalancing, offline Hadamard R1 rotation (48/48 worse), and Hessian-weighted SVD-LoRA while uncovering a clean 1-to-3 layer IQ3_S Pareto win and an upstream llama-quantize counter-shift bug."
 tldr:

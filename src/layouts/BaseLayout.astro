@@ -10,8 +10,12 @@ interface Props {
   title: string;
   description: string;
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   pubDate?: Date;
+  updatedDate?: Date;
+  category?: string;
+  tags?: string[];
   pageTitle?: string;
   pageSubtitle?: string;
   pageBadge?: string;
@@ -21,12 +25,20 @@ interface Props {
   currentPostId?: string;
 }
 
+const DEFAULT_OG_IMAGE = '/images/og-default.png';
+const DEFAULT_OG_ALT =
+  "thisis-Blake's Research Log — Independent Empirical ML, Quantization & Local Agents";
+
 const {
   title,
   description,
-  ogImage = '/images/theseus-modular-moe-cartridges/track8_fig1_pareto_and_routing_heatmaps.png',
+  ogImage = DEFAULT_OG_IMAGE,
+  ogImageAlt = DEFAULT_OG_ALT,
   ogType = 'website',
   pubDate,
+  updatedDate,
+  category,
+  tags = [],
   pageTitle,
   pageSubtitle,
   pageBadge,
@@ -39,6 +51,7 @@ const {
 const siteUrl = Astro.site ?? new URL('https://thisis-blake.github.io');
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
 const ogImageUrl = new URL(ogImage, siteUrl).toString();
+const isDefaultOg = ogImage === DEFAULT_OG_IMAGE;
 const fullTitle =
   title === "thisis-Blake's Research Log" ? title : `${title} | thisis-Blake's Research Log`;
 ---
@@ -51,6 +64,7 @@ const fullTitle =
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="thisis-Blake" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={canonicalUrl} />
     <link
       rel="alternate"
@@ -62,32 +76,54 @@ const fullTitle =
 
     <!-- OpenGraph -->
     <meta property="og:site_name" content="thisis-Blake's Research Log" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    {pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {isDefaultOg && <meta property="og:image:width" content="1200" />}
+    {isDefaultOg && <meta property="og:image:height" content="630" />}
+    {ogType === 'article' && pubDate && (
+      <meta property="article:published_time" content={pubDate.toISOString()} />
+    )}
+    {ogType === 'article' && updatedDate && (
+      <meta property="article:modified_time" content={updatedDate.toISOString()} />
+    )}
+    {ogType === 'article' && category && (
+      <meta property="article:section" content={category} />
+    )}
+    {ogType === 'article' &&
+      tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Prevent flash of incorrect theme; default is crisp Gereshes white-card light -->
+    <!-- Prevent flash of incorrect theme; respects saved preference, then OS preference -->
     <script is:inline>
       (function () {
         try {
           var saved = localStorage.getItem('research-log-theme');
           if (saved === 'dark' || saved === 'light') {
             document.documentElement.setAttribute('data-theme', saved);
+          } else if (
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+          ) {
+            document.documentElement.setAttribute('data-theme', 'dark');
           }
         } catch (e) {}
       })();
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <div id="body-core" class="site-sheet">
       <Header currentPath={Astro.url.pathname} />
 
@@ -103,12 +139,14 @@ const fullTitle =
         )
       }
 
+      <slot name="hero" />
+
       <div class="site-content-canvas">
         <div class={`layout-shell ${withSidebar ? 'has-sidebar-left' : 'no-sidebar'}`}>
-          {withSidebar && <Sidebar headings={headings} currentPostId={currentPostId} />}
-          <main class="main-column">
+          <main id="main-content" class="main-column">
             <slot />
           </main>
+          {withSidebar && <Sidebar headings={headings} currentPostId={currentPostId} />}
         </div>
       </div>
 
@@ -126,12 +164,14 @@ const fullTitle =
 
     <script is:inline>
       (function () {
+        /* Theme toggle */
         var btn = document.getElementById('theme-toggle');
         function syncLabel() {
           if (!btn) return;
           var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-          btn.textContent = dark ? 'Light Mode' : 'Dark Mode';
+          btn.textContent = dark ? '☀ Light' : '☾ Dark';
           btn.setAttribute('aria-pressed', String(dark));
+          btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
         }
         syncLabel();
         if (btn) {
@@ -146,6 +186,7 @@ const fullTitle =
           });
         }
 
+        /* Research figure lightbox */
         var dialog = document.getElementById('figure-lightbox');
         var lbImg = document.getElementById('lightbox-img');
         var lbCaption = document.getElementById('lightbox-caption');
@@ -170,6 +211,77 @@ const fullTitle =
               dialog.close();
             }
           });
+        }
+
+        /* Lightweight TOC active-section scroll-spy */
+        var sidebarToc = document.querySelector('[data-toc-sidebar="true"]');
+        if (sidebarToc && 'IntersectionObserver' in window) {
+          var tocLinks = Array.prototype.slice.call(
+            sidebarToc.querySelectorAll('a[data-toc-link]')
+          );
+          var linkById = Object.create(null);
+          var targets = [];
+          tocLinks.forEach(function (link) {
+            var slug = link.getAttribute('data-toc-link');
+            var heading = slug ? document.getElementById(slug) : null;
+            if (slug && heading) {
+              linkById[slug] = link;
+              targets.push(heading);
+            }
+          });
+
+          if (targets.length > 0) {
+            var activeId = targets[0].id;
+            function setActive(id) {
+              if (!id || !linkById[id]) return;
+              activeId = id;
+              tocLinks.forEach(function (a) {
+                var isCur = a.getAttribute('data-toc-link') === id;
+                a.classList.toggle('is-active', isCur);
+                if (isCur) {
+                  a.setAttribute('aria-current', 'location');
+                } else {
+                  a.removeAttribute('aria-current');
+                }
+              });
+            }
+
+            setActive(activeId);
+
+            var observer = new IntersectionObserver(
+              function (entries) {
+                var visible = entries
+                  .filter(function (e) {
+                    return e.isIntersecting;
+                  })
+                  .sort(function (a, b) {
+                    return a.boundingClientRect.top - b.boundingClientRect.top;
+                  });
+                if (visible.length > 0) {
+                  setActive(visible[0].target.id);
+                } else {
+                  /* Fallback: pick the last heading above the top threshold */
+                  var topCut = window.innerHeight * 0.25;
+                  var above = null;
+                  for (var i = 0; i < targets.length; i++) {
+                    if (targets[i].getBoundingClientRect().top <= topCut) {
+                      above = targets[i].id;
+                    } else {
+                      break;
+                    }
+                  }
+                  if (above && above !== activeId) {
+                    setActive(above);
+                  }
+                }
+              },
+              { rootMargin: '-8% 0px -72% 0px', threshold: 0 }
+            );
+
+            targets.forEach(function (h) {
+              observer.observe(h);
+            });
+          }
         }
       })();
     </script>

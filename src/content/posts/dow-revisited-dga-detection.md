@@ -8,6 +8,7 @@ heroImage: "/images/dow-revisited-dga-detection/fig_wordcount.png"
 heroAlt: "Word count versus DOW score showing that apparent separation between legitimate and DGA domains is driven by length and word count rather than word order."
 repoUrl: "https://github.com/thisis-Blake/dow-revisited"
 repoLabel: "thisis-Blake/dow-revisited"
+verdict: "Self-replication shows unsigned DOW collapses to 0.47–0.48 matched AUC once word count and tokenization are fixed, isolates a +0.0028 GBDT signed-order signal, and shows small LLMs evade unseen detectors (<=2.7% recall at 1% FPR)."
 hardwareNote: "Hardware: consumer workstation CPU + single 24 GB GPU. Models: Pythia-70M through Pythia-2.8B and Qwen2.5-1.5B-Instruct across UMUDGA and UTL_DGA22."
 abstract: "Directional Ordering of Words (DOW) scores a domain name by the absolute difference between a language model's mean token loss on the domain's words forwards and backwards. Re-examining my own published DOW method with a deterministic open pipeline reveals that the original separation is explained by domain length, word count, and tokenization artifacts rather than word order. A corrected signed order score isolates a real but small word-order effect that adds +0.0028 AUC to a gradient-boosted classifier, fails to grow with model size, and is cleanly evaded by adaptive and LLM-based domain generators."
 tldr:

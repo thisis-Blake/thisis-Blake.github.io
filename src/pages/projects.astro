@@ -4,29 +4,59 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Projects"
-  description="Open research repositories and empirical ML engineering projects by thisis-Blake: Project Theseus, Routh-Audit, and the Local MoE x Quantization Bridge."
+  description="Active research programs and engineering harnesses by thisis-Blake: Local-Coder v2, Muon Quantization Flip, Project Theseus, Routh-Audit, Mapping the Baldwin Effect, and DOW Revisited."
   showIntro={true}
-  pageBadge="Open Research Programs"
+  pageBadge="Active Research & Engineering Programs"
   pageTitle="Projects"
-  pageSubtitle="Focused empirical research programs executed end-to-end on consumer GPUs, backed by unit tests, raw JSON/CSV measurements, and honest claim ledgers."
+  pageSubtitle="End-to-end empirical research lines and local ML systems executed on consumer GPUs — backed by automated unit tests, raw measurement logs, and honest claim ledgers."
   withSidebar={true}
 >
   <div class="project-list">
     <article class="floating-page project-entry">
       <div class="project-entry-header">
+        <h2>Local-Coder v2</h2>
+        <span class="project-status project-status-active">Active Daily Harness &middot; Suite v3 Benchmarked</span>
+      </div>
+      <p>
+        A deterministic two-tier local coding harness running <code>Qwen4-35B-A3B</code> on
+        consumer 24&nbsp;GB GPUs: ordered ticket plans (hand-authored or locally planned on the same
+        loaded weights) execute inside an isolated <code>--network none</code> sandbox with a single
+        data-driven guard extension, host-computed diffs, a 7-check deterministic gate, and
+        code-generated digests. Benchmarked across a 156-cell paired A/B ticket experiment
+        (<code>E4-worker-md</code>: <code>2.3&times;</code> faster median wall time and{' '}
+        <code>12 &rarr; 0</code> lint, exposing a whole-suite <code>pytest</code> timeout trap fixed
+        by <code>test_scope = &quot;named_files&quot;</code>) and 20-cell end-to-end orchestration
+        (<code>E0-orch-v2</code>: <code>5/5</code> file-plan strict pass on Task B, <code>0</code>{' '}
+        out-of-scope edits across all 20 cells).
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/local-agents/">#Local-Agents</a>
+        <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
+        <a class="tag-pill" href="/tags/benchmarking/">#Benchmarking</a>
+        <a class="tag-pill" href="/tags/systems/">#Systems</a>
+      </div>
+      <div class="project-links">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/local-coder-v2-harness/">
+          Read Architecture &amp; Benchmark Post &rarr;
+        </a>
+      </div>
+    </article>
+
+    <article class="floating-page project-entry">
+      <div class="project-entry-header">
         <h2>The Muon Quantization Flip</h2>
-        <span class="project-status">45M &rarr; 185M MoE &rarr; 1.4B (1T) &rarr; 16B (5.7T)</span>
+        <span class="project-status">Published &middot; 45M &rarr; 185M MoE &rarr; 1.4B (1T) &rarr; 16B (5.7T)</span>
       </div>
       <p>
         Auditing real public 1.4B (<code>OSP-1.4B</code> + head/unfolding controls) and 16B
         5.7T-token production MoEs (<code>Moonlight-16B-A3B</code> vs. <code>DeepSeek-V2-Lite</code>)
-        in unmodified <code>llama.cpp</code> reveals a clean 180-degree split across 350x scale:
-        Muon crushes Adam on datacenter <code>W4A4</code> (<code>PPL 14.1</code> vs. DeepSeek&rsquo;s
-        collapsed <code>2,531</code> at 16B; <code>74.6</code> vs. <code>90,647</code> at 1.4B) and{' '}
-        <code>W8A8</code> (<code>2.0x&ndash;3.6x</code>), yet loses <code>1.7x&ndash;4.6x</code>{' '}
-        on local <code>llama.cpp</code> <code>+imatrix</code> GGUFs because smooth activations
-        flatten channel variance up to <code>808x</code> and blind <code>--imatrix</code> up to{' '}
-        <code>14x</code>.
+        in unmodified <code>llama.cpp</code> reveals a clean 180-degree split across 350&times;
+        scale: Muon crushes Adam on datacenter <code>W4A4</code> (<code>PPL 14.1</code> vs.
+        DeepSeek&rsquo;s collapsed <code>2,531</code> at 16B; <code>74.6</code> vs.{' '}
+        <code>90,647</code> at 1.4B) and <code>W8A8</code> (<code>2.0&times;&ndash;3.6&times;</code>),
+        yet loses <code>1.7&times;&ndash;4.6&times;</code> on local <code>llama.cpp</code>{' '}
+        <code>+imatrix</code> GGUFs because smooth activations flatten channel variance up to{' '}
+        <code>808&times;</code> and blind <code>--imatrix</code> up to <code>14&times;</code>.
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/muon/">#Muon</a>
@@ -51,28 +81,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <article class="floating-page project-entry">
       <div class="project-entry-header">
         <h2>Project Theseus</h2>
-        <span class="project-status">Tracks 1&ndash;10 &middot; 131 Unit Tests</span>
+        <span class="project-status">Tracks 1&ndash;10 + OLMoE-7B Kill Test &middot; 131 Unit Tests</span>
       </div>
       <p>
         Mapping which attention heads and MoE experts are <em>essential</em>,{' '}
         <em>backup groups</em>, or <em>unused</em> &mdash; and testing whether those maps enable
         modular, plug-and-play models. Covers developmental critical periods (<code>&lt;2.5%</code>{' '}
-        slot lock-in), early MoE splitting (<code>13x&ndash;19x</code> daughter divergence),
-        frozen-core skill cartridges beating parameter-matched LoRA on unseen Spanish and Python,
-        and router-gated parallel attention cartridges proving a crisp <code>2x2</code> causal
-        division of labor.
+        slot lock-in), early MoE splitting (<code>13&times;&ndash;19&times;</code> daughter
+        divergence), frozen-core skill cartridges beating parameter-matched LoRA on unseen Spanish
+        and Python, router-gated parallel attention cartridges, and a real-scale{' '}
+        <code>OLMoE-1B-7B</code> kill test in unmodified <code>llama.cpp</code> (<code>+2E</code>{' '}
+        beating <code>2&times; --lora</code> with <code>4.1&times;&ndash;4.6&times;</code> less
+        English KLD and <code>1.40&times;</code> faster decode).
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/moe/">#MoE</a>
         <a class="tag-pill" href="/tags/interpretability/">#Interpretability</a>
         <a class="tag-pill" href="/tags/theseus/">#Theseus</a>
+        <a class="tag-pill" href="/tags/llama-cpp/">#llama.cpp</a>
       </div>
       <div class="project-links">
-        <a class="gereshes-btn gereshes-btn-sm" href="/posts/theseus-modular-moe-cartridges/">
-          Read Tracks 1&ndash;10 &rarr;
-        </a>
         <a class="gereshes-btn gereshes-btn-sm" href="/posts/olmoe-cartridge-vs-lora/">
           Read OLMoE 7B Kill Test &rarr;
+        </a>
+        <a class="gereshes-btn gereshes-btn-sm gereshes-btn-outline" href="/posts/theseus-modular-moe-cartridges/">
+          Read Tracks 1&ndash;10 &rarr;
         </a>
         <a
           class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
@@ -111,7 +144,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a class="gereshes-btn gereshes-btn-sm" href="/posts/routh-audit-gguf-quantization/">
           Read Parts A&ndash;C &rarr;
         </a>
-        <a class="gereshes-btn gereshes-btn-sm" href="/posts/gauge-symmetry-two-key-outlier-law/">
+        <a class="gereshes-btn gereshes-btn-sm gereshes-btn-outline" href="/posts/gauge-symmetry-two-key-outlier-law/">
           Read Part D &rarr;
         </a>
         <a
@@ -137,7 +170,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         modern dynamic 256E <code>Qwen4-35B-A3B</code>), running the flat-router control that beats
         Track 10A-c&rsquo;s 2-level Switchboard, killing per-expert <code>INT4/INT2</code> GGUF
         rewrites for generalists, and uncovering the 180-degree AdamW vs. Muon sign flip now
-        verified up to 1.4B / 1T-token scale.
+        verified through <code>1.4B (1T)</code> and <code>16B (5.7T)</code> scale.
       </p>
       <div class="tag-row">
         <a class="tag-pill" href="/tags/moe/">#MoE</a>
@@ -171,40 +204,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <article class="floating-page project-entry">
       <div class="project-entry-header">
-        <h2>DOW Revisited (DGA Detection Audit)</h2>
-        <span class="project-status">Published Follow-Up &middot; Full Repro Pipeline</span>
-      </div>
-      <p>
-        An open, deterministic self-replication and adversarial audit of the Directional Ordering of
-        Words (DOW) dictionary-DGA detector across <code>Pythia-70M</code>&ndash;<code>2.8B</code>,
-        gradient-boosted and char-LSTM/CNN baselines, and adaptive LLM domain generators. Shows that
-        unsigned DOW is driven by word count and tokenization (<code>0.47&ndash;0.48</code> matched
-        AUC after fixes), isolates a small signed word-order signal (<code>+0.0028</code> GBDT AUC),
-        and quantifies evasion by small instruction-tuned LLMs (<code>&le;2.7%</code> unseen recall
-        at <code>1%</code> FPR).
-      </p>
-      <div class="tag-row">
-        <a class="tag-pill" href="/tags/dga/">#DGA</a>
-        <a class="tag-pill" href="/tags/security/">#Security</a>
-        <a class="tag-pill" href="/tags/adversarial-ml/">#Adversarial-ML</a>
-        <a class="tag-pill" href="/tags/reproducibility/">#Reproducibility</a>
-      </div>
-      <div class="project-links">
-        <a class="gereshes-btn gereshes-btn-sm" href="/posts/dow-revisited-dga-detection/">
-          Read Summary Post &rarr;
-        </a>
-        <a
-          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
-          href="https://github.com/thisis-Blake/dow-revisited"
-          rel="noopener noreferrer"
-        >
-          GitHub Repository &rarr;
-        </a>
-      </div>
-    </article>
-
-    <article class="floating-page project-entry">
-      <div class="project-entry-header">
         <h2>Mapping the Baldwin Effect</h2>
         <span class="project-status">5 Pre-Registered Studies &middot; 1,000+ Seeds</span>
       </div>
@@ -230,6 +229,40 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a
           class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
           href="https://github.com/thisis-Blake/baldwin-effect"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository &rarr;
+        </a>
+      </div>
+    </article>
+
+    <article class="floating-page project-entry">
+      <div class="project-entry-header">
+        <h2>DOW Revisited (DGA Detection Audit)</h2>
+        <span class="project-status">Published Self-Replication &middot; Full Repro Pipeline</span>
+      </div>
+      <p>
+        An open, deterministic self-replication and adversarial audit of the Directional Ordering of
+        Words (DOW) dictionary-DGA detector across <code>Pythia-70M</code>&ndash;<code>2.8B</code>,
+        gradient-boosted and char-LSTM/CNN baselines, and adaptive LLM domain generators. Shows that
+        unsigned DOW is driven by word count and tokenization (<code>0.47&ndash;0.48</code> matched
+        AUC after fixes), isolates a small signed word-order signal (<code>+0.0028</code> GBDT AUC),
+        and quantifies evasion by small instruction-tuned LLMs (<code>&le;2.7%</code> unseen recall
+        at <code>1%</code> FPR).
+      </p>
+      <div class="tag-row">
+        <a class="tag-pill" href="/tags/dga/">#DGA</a>
+        <a class="tag-pill" href="/tags/security/">#Security</a>
+        <a class="tag-pill" href="/tags/adversarial-ml/">#Adversarial-ML</a>
+        <a class="tag-pill" href="/tags/reproducibility/">#Reproducibility</a>
+      </div>
+      <div class="project-links">
+        <a class="gereshes-btn gereshes-btn-sm" href="/posts/dow-revisited-dga-detection/">
+          Read Summary Post &rarr;
+        </a>
+        <a
+          class="gereshes-btn gereshes-btn-sm gereshes-btn-outline"
+          href="https://github.com/thisis-Blake/dow-revisited"
           rel="noopener noreferrer"
         >
           GitHub Repository &rarr;

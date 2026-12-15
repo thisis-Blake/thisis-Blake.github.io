@@ -25,24 +25,50 @@ const readingMinutes = estimateReadingTime(post.body);
   title={data.title}
   description={data.abstract}
   ogImage={data.heroImage}
+  ogImageAlt={data.heroAlt}
   ogType="article"
   pubDate={data.pubDate}
-  showIntro={true}
-  pageBadge={data.category}
-  pageTitle={data.title}
-  pageSubtitle={data.subtitle}
+  updatedDate={data.updatedDate}
+  category={data.category}
+  tags={data.tags}
+  showIntro={false}
   withSidebar={true}
   headings={headings}
   currentPostId={post.id}
 >
+  <div slot="hero" class="post-context-bar">
+    <div class="post-context-inner">
+      <a class="post-back-link" href="/posts/">
+        <span aria-hidden="true">&larr;</span>
+        <span>All Research Posts</span>
+      </a>
+      <span class="post-context-cat">{data.category}</span>
+    </div>
+  </div>
+
   <article class="floating-page post-article">
     <header class="post-header">
       <div class="post-meta-bar">
-        <span class="category-badge">{data.category}</span>
         <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+        {
+          data.updatedDate && (
+            <>
+              <span aria-hidden="true">&middot;</span>
+              <span>
+                Updated{' '}
+                <time datetime={data.updatedDate.toISOString()}>
+                  {formatDate(data.updatedDate)}
+                </time>
+              </span>
+            </>
+          )
+        }
         <span aria-hidden="true">&middot;</span>
         <span>{readingMinutes} min read</span>
       </div>
+
+      <h1 class="post-title">{data.title}</h1>
+      {data.subtitle && <p class="post-subtitle">{data.subtitle}</p>}
 
       <div class="post-header-links">
         <div class="tag-row" aria-label="Post tags">
