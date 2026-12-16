@@ -88,6 +88,7 @@ const requiredRoutes = [
   '/posts/dow-revisited-dga-detection/',
   '/posts/mapping-the-baldwin-effect/',
   '/posts/local-coder-v2-harness/',
+  '/posts/vestigial-fisherian-runaway/',
 ];
 
 for (const route of requiredRoutes) {
@@ -203,6 +204,7 @@ if (fs.existsSync(rssPath)) {
     'dow-revisited-dga-detection',
     'mapping-the-baldwin-effect',
     'local-coder-v2-harness',
+    'vestigial-fisherian-runaway',
   ];
   for (const slug of expectedPostSlugs) {
     if (!rss.includes(`/posts/${slug}/`)) {
