@@ -89,6 +89,7 @@ const requiredRoutes = [
   '/posts/mapping-the-baldwin-effect/',
   '/posts/local-coder-v2-harness/',
   '/posts/vestigial-fisherian-runaway/',
+  '/posts/swiglu-gauge-symmetry-zero-byte-quantization-rescue/',
 ];
 
 for (const route of requiredRoutes) {
@@ -205,6 +206,7 @@ if (fs.existsSync(rssPath)) {
     'mapping-the-baldwin-effect',
     'local-coder-v2-harness',
     'vestigial-fisherian-runaway',
+    'swiglu-gauge-symmetry-zero-byte-quantization-rescue',
   ];
   for (const slug of expectedPostSlugs) {
     if (!rss.includes(`/posts/${slug}/`)) {
@@ -218,12 +220,89 @@ for (const png of pngFiles) {
   checkPngChunks(png);
 }
 
+// 6. Audit zero draft leaks in dist/ (pages, sitemaps, RSS, and internal HTML links)
+function findDraftSlugs(postsDir) {
+  const slugs = [];
+  if (!fs.existsSync(postsDir)) return slugs;
+  for (const file of walk(postsDir)) {
+    if (!file.endsWith('.md') && !file.endsWith('.mdx')) continue;
+    const raw = fs.readFileSync(file, 'utf8');
+    const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (fm && /^\s*draft\s*:\s*true\s*(?:#.*)?$/m.test(fm[1])) {
+      const rel = path.relative(postsDir, file).replace(/\\/g, '/').replace(/\.(md|mdx)$/, '');
+      slugs.push(rel);
+    }
+  }
+  return slugs.sort();
+}
+
+const postsDir = path.join(ROOT, 'src', 'content', 'posts');
+const draftSlugs = findDraftSlugs(postsDir);
+const sitemapFiles = allFiles.filter((f) => /^sitemap.*\.xml$/.test(path.basename(f)));
+const sitemapContents = sitemapFiles.map((f) => ({
+  rel: path.relative(DIST, f),
+  text: fs.readFileSync(f, 'utf8'),
+}));
+const rssText = fs.existsSync(rssPath) ? fs.readFileSync(rssPath, 'utf8') : '';
+const htmlContents = htmlFiles.map((f) => ({
+  rel: path.relative(DIST, f),
+  text: fs.readFileSync(f, 'utf8'),
+}));
+
+for (const slug of draftSlugs) {
+  const draftRoute = `/posts/${slug}/`;
+  const distDraftDir = path.join(DIST, 'posts', slug);
+  if (fs.existsSync(distDraftDir) || resolveDistPath(draftRoute)) {
+    errors.push(`Draft post leaked into dist/: ${draftRoute}`);
+  }
+  for (const sm of sitemapContents) {
+    if (sm.text.includes(draftRoute)) {
+      errors.push(`Draft post leaked into ${sm.rel}: ${draftRoute}`);
+    }
+  }
+  if (rssText.includes(draftRoute)) {
+    errors.push(`Draft post leaked into rss.xml: ${draftRoute}`);
+  }
+  for (const page of htmlContents) {
+    if (page.text.includes(`href="${draftRoute}"`)) {
+      errors.push(`Draft post linked in ${page.rel}: ${draftRoute}`);
+    }
+  }
+}
+
+// 7. Leak checks on everything that ships, whatever the file type
+const LEAK_RE =
+  /\/(?:mnt|home|Users|root)\/[\w.-]+|\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b192\.168\.\d{1,3}\.\d{1,3}\b|\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b|\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b|\.ts\.net\b|\b(?:gh[pousr]_|github_pat_|hf_|sk-|AKIA|tskey-|xox[abprs]-)[\w-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY|[\w.+-]+@[\w-]+\.(?:com|net|org|io|dev|edu)\b/g;
+const linkText = allFiles
+  .filter((f) => /\.(html|css|xml)$/.test(f))
+  .map((f) => fs.readFileSync(f, 'utf8'))
+  .join('\n');
+for (const f of allFiles) {
+  const rel = path.relative(DIST, f).replace(/\\/g, '/');
+  if (!/\.(?:png|woff2?|ttf)$/.test(f)) {
+    const hits = new Set(fs.readFileSync(f, 'latin1').match(LEAK_RE) ?? []);
+    for (const h of hits) errors.push(`Private string (${h.slice(0, 8)}…) in dist/${rel}`);
+  }
+  if (/\.(?:jpe?g|webp|avif|gif|pdf|map|md)$/i.test(f) || /\.PNG$/.test(f)) {
+    errors.push(`File type the metadata check does not cover: dist/${rel}`);
+  }
+  if (!/\.(?:html|xml)$/.test(f) && !rel.startsWith('_astro/') && rel !== '.nojekyll' && !linkText.includes('/' + rel)) {
+    errors.push(`Shipped but used by no published page (draft asset?): dist/${rel}`);
+  }
+}
+for (const e of fs.readdirSync(path.join(DIST, 'posts'), { withFileTypes: true })) {
+  if (e.isDirectory() && !requiredRoutes.includes(`/posts/${e.name}/`)) {
+    errors.push(`Post published but not on the required list: ${e.name}`);
+  }
+}
+
 console.log(`Site Verification Summary:`);
 console.log(`  HTML pages audited : ${htmlFiles.length}`);
 console.log(`  Internal links OK  : ${checkedLinks}`);
 console.log(`  Image refs checked : ${checkedImages}`);
 console.log(`  PNGs metadata-free : ${pngFiles.length}`);
 console.log(`  KaTeX math nodes   : ${katexBlocks}`);
+console.log(`  Draft slugs absent : ${draftSlugs.length}`);
 
 if (warnings.length > 0) {
   console.warn(`Warnings (${warnings.length}):`);

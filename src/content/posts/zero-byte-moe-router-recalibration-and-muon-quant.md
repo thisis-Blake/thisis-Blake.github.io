@@ -6,6 +6,7 @@ category: "MoE × Quantization Bridge"
 tags: ["MoE", "Quantization", "Muon", "llama.cpp"]
 heroImage: "/images/zero-byte-moe-router-recalibration-and-muon-quant/routh_theseus_olmoe_quant_bridge.png"
 heroAlt: "OLMoE-1B-7B quantization bridge showing Move #1 zero-byte folded r=16 router recalibration wins in unmodified llama.cpp alongside Move #4 per-expert mixed-precision collapse on WikiText-2."
+draft: false
 repoUrl: "https://github.com/thisis-Blake/Theseus"
 repoLabel: "thisis-Blake/Theseus"
 verdict: "Zero-byte folded r=16 router recalibration cuts OLMoE Q2_K KLD -4.1% to -6.3% in unmodified llama.cpp (saturating cleanly on 256E Qwen4-35B-A3B), while flat-router controls beat Switchboard and per-expert INT4/INT2 fails generalists."

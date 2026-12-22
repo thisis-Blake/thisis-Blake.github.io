@@ -1605,6 +1605,38 @@ html[data-theme='dark'] .post-card-thumb img {
 }
 
 /* Research Figures + Click/Tap-to-Zoom */
+.sandbox-embed-frame {
+  margin: 1.65rem 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow-card);
+  max-width: 100%;
+}
+
+.sandbox-embed-frame .evs-root {
+  max-width: none;
+  border-radius: 0;
+}
+
+.sandbox-embed-loading {
+  margin: 0;
+  padding: 1.25rem 1rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+/* On posts with an interactive sandbox, keep text at 70ch while letting the sandbox use full card width */
+.prose:has(.sandbox-embed-frame) {
+  max-width: none;
+}
+
+.prose:has(.sandbox-embed-frame) > :not(.sandbox-embed-frame) {
+  max-width: var(--measure);
+}
+
 .research-figure {
   margin: 1.65rem 0;
   padding: 0.75rem;

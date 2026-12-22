@@ -20,8 +20,10 @@ const posts = defineCollection({
     hardwareNote: z.string().optional(),
     featured: z.boolean().default(false),
     featuredOrder: z.number().optional(),
-    draft: z.boolean().default(false),
-  }),
+    // Required, and unknown keys are refused, so a forgotten or misspelled flag stops the build
+    // instead of publishing the post.
+    draft: z.boolean(),
+  }).strict(),
 });
 
 export const collections = { posts };

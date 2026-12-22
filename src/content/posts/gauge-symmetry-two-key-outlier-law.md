@@ -6,6 +6,7 @@ category: "Optimization & Theory"
 tags: ["Gauge-Symmetry", "Optimizers", "Muon", "Routh-Audit"]
 heroImage: "/images/gauge-symmetry-two-key-outlier-law/part_d_exp2_symmetry_cascade.png"
 heroAlt: "Experiment 2 14-arm ablation ladder proving the Two-Key O(d) symmetry-breaking cascade across Muon and fp32 SGD, collapsing L5 and final_ln kurtosis by 121x-275x."
+draft: false
 repoUrl: "https://github.com/thisis-Blake/weight-quant-audit"
 repoLabel: "thisis-Blake/weight-quant-audit"
 verdict: "Falsifies Horizontal AdamW across 18 runs, proves the Two-Key O(d) symmetry-breaking law where untying lm_head under Muon cuts exit kurtosis 121x–258x, and kills GQA KV-cache equalization across 58 Qwen2.5-7B runs."

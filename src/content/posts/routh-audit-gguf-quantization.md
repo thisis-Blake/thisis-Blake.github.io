@@ -6,6 +6,7 @@ category: "Quantization & Optimization"
 tags: ["Quantization", "llama.cpp", "Gauge-Symmetry", "Routh-Audit"]
 heroImage: "/images/routh-audit-gguf-quantization/part_c_swiglu_imatrix.png"
 heroAlt: "Track 2b SwiGLU down_proj column L2 equalization KL-divergence reductions across Q2_K, Q3_K_S, Q3_K_M, IQ2_M, and Q4_K_M on Qwen2.5-7B and Llama-3.1-8B with and without imatrix."
+draft: false
 repoUrl: "https://github.com/thisis-Blake/weight-quant-audit"
 repoLabel: "thisis-Blake/weight-quant-audit"
 verdict: "Falsifies offline Hadamard R1 rotation (48/48 worse on weight-only k-quants) and SVD-LoRA, uncovers a 1-to-3 layer IQ3_S q4_K Pareto win, and identifies an upstream llama-quantize counter-shift bug."

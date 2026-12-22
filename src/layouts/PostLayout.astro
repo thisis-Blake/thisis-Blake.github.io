@@ -35,6 +35,7 @@ const readingMinutes = estimateReadingTime(post.body);
   withSidebar={true}
   headings={headings}
   currentPostId={post.id}
+  noindex={Boolean(data.draft)}
 >
   <div slot="hero" class="post-context-bar">
     <div class="post-context-inner">
@@ -42,7 +43,9 @@ const readingMinutes = estimateReadingTime(post.body);
         <span aria-hidden="true">&larr;</span>
         <span>All Research Posts</span>
       </a>
-      <span class="post-context-cat">{data.category}</span>
+      <span class="post-context-cat">
+        {data.draft ? `Draft Preview · ${data.category}` : data.category}
+      </span>
     </div>
   </div>
 

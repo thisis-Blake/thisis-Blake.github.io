@@ -10,6 +10,7 @@ repoUrl: "https://github.com/thisis-Blake/baldwin-effect"
 repoLabel: "thisis-Blake/baldwin-effect"
 featured: true
 featuredOrder: 3
+draft: false
 verdict: "Five pre-registered studies (1,000+ seeds) map the sharp phase boundary between Baldwinian rescue (40/40 vs. 0–2/40 seeds) and genetic hiding (-0.097 to -0.71 born-correct share), verified with 0/833 ordering violations."
 hardwareNote: "Hardware: multi-core workstation CPU ensembles (20-seed and 40-seed batches up to 100 generations, >1,000 seeds total)."
 abstract: "Textbook accounts of the Baldwin effect argue that lifetime learning smooths fitness landscapes and accelerates genetic assimilation. Across five sequential, pre-registered studies in evolutionary tabular Q-learning, we map where that actually happens — and where it fails. In single-episode instant-death mazes, learning gives zero assimilation speedup. Mapping table size against lifetime attempts reveals a sharp phase boundary: learning rescues stalled evolution (40/40 vs 0–2/40 seeds) when attempts meet table complexity, yet excess attempts or forgiving death rules cause genetic hiding (-0.097 to -0.71 born-correct share). Mutation-scale and learning-rate sweeps confirm the underlying mechanism: single-death preference flipping fails when prior gaps exceed the Q-update step or fall below the -1 death penalty floor."

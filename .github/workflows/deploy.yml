@@ -26,6 +26,10 @@ jobs:
         with:
           node-version: 22
 
+      # The deploy job needs this one, so a failure here means nothing goes live.
+      - name: Stop the deploy if the leak and link checks fail
+        run: npm run verify
+
   deploy:
     needs: build
     runs-on: ubuntu-latest

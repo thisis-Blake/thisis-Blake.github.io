@@ -1,11 +1,11 @@
 ---
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { getPublishedPosts, type PostEntry } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post, index) => ({
+  const paths = posts.map((post, index) => ({
     params: { slug: post.id },
     props: {
       post,
@@ -14,6 +14,25 @@ export async function getStaticPaths() {
       prevPost: index < posts.length - 1 ? posts[index + 1] : undefined,
     },
   }));
+
+  // Allow direct URL preview of draft:true posts strictly during local `astro dev`.
+  // Uses Astro's lifecycle `command === 'dev'` flag (NOT `import.meta.env.DEV`, which
+  // flips true during `NODE_ENV=development astro build`), so 0 drafts ever enter dist/.
+  if (__ASTRO_DEV_SERVER__) {
+    const drafts = await getCollection('posts', ({ data }) => data.draft);
+    for (const post of drafts) {
+      paths.push({
+        params: { slug: post.id },
+        props: {
+          post,
+          nextPost: undefined,
+          prevPost: undefined,
+        },
+      });
+    }
+  }
+
+  return paths;
 }
 
 interface Props {

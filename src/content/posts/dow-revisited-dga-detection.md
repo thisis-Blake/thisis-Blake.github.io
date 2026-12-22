@@ -6,6 +6,7 @@ category: "Adversarial ML & Security"
 tags: ["DGA", "Security", "Adversarial-ML", "Reproducibility"]
 heroImage: "/images/dow-revisited-dga-detection/fig_wordcount.png"
 heroAlt: "Word count versus DOW score showing that apparent separation between legitimate and DGA domains is driven by length and word count rather than word order."
+draft: false
 repoUrl: "https://github.com/thisis-Blake/dow-revisited"
 repoLabel: "thisis-Blake/dow-revisited"
 verdict: "Self-replication shows unsigned DOW collapses to 0.47–0.48 matched AUC once word count and tokenization are fixed, isolates a +0.0028 GBDT signed-order signal, and shows small LLMs evade unseen detectors (<=2.7% recall at 1% FPR)."

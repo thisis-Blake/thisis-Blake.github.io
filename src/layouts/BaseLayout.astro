@@ -23,6 +23,7 @@ interface Props {
   withSidebar?: boolean;
   headings?: MarkdownHeading[];
   currentPostId?: string;
+  noindex?: boolean;
 }
 
 const DEFAULT_OG_IMAGE = '/images/og-default.png';
@@ -46,6 +47,7 @@ const {
   withSidebar = true,
   headings = [],
   currentPostId,
+  noindex = false,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://thisis-blake.github.io');
@@ -65,6 +67,7 @@ const fullTitle =
     <meta name="description" content={description} />
     <meta name="author" content="thisis-Blake" />
     <meta name="color-scheme" content="light dark" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link
       rel="alternate"

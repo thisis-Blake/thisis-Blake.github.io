@@ -12,9 +12,10 @@ Static academic-minimalist research blog built with [Astro](https://astro.build/
 
 ```bash
 npm install
-npm run dev -- --host   # local live preview
+npm run dev             # local live preview (shows drafts, so keep it off the network)
 npm run build           # astro check + static build to dist/
-npm run verify          # verify all internal links, images, KaTeX, OG tags, and RSS
+npm run verify          # verify all internal links, images, KaTeX, OG tags, RSS, and leaks
+npm test                # tests for the pre-push guard and the leak checks
 ```
 
-See [DEPLOY.md](DEPLOY.md) for the 3-step GitHub Pages deployment instructions.
+See [DEPLOY.md](DEPLOY.md) for how to publish. Do not push local `main` to GitHub.

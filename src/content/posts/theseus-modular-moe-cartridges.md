@@ -6,6 +6,7 @@ category: "Mechanistic Interpretability & MoE"
 tags: ["MoE", "Interpretability", "Theseus"]
 heroImage: "/images/theseus-modular-moe-cartridges/track8_fig1_pareto_and_routing_heatmaps.png"
 heroAlt: "Track 8 Pareto frontier comparing frozen-core MoE skill cartridges against parameter-matched LoRA and full continual learning, alongside multi-skill routing heatmaps."
+draft: false
 repoUrl: "https://github.com/thisis-Blake/Theseus"
 repoLabel: "thisis-Blake/Theseus"
 verdict: "Three intuitive ideas died cleanly (whole-head abliteration, standalone MoE pruning vs. INT4, packing already-known skills), while frozen-core MoE + router-gated attention cartridges beat param-matched LoRA on unseen Spanish (-12.6% PPL) and Python."

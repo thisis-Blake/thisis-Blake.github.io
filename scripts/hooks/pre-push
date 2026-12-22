@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Refuse to send unpublished posts to GitHub. The repo there is public: a pushed commit can be
+# read by anyone, even when the built site leaves the post out.
+#
+# Install (once per clone; it then covers every worktree):
+#   install -m 0755 scripts/hooks/pre-push "$(git rev-parse --git-path hooks)/pre-push"
+#
+# Two rules for everything the push would send:
+#   1. A post (Markdown in src/content/, or anywhere else with front matter) must say
+#      "draft: false" in the version being pushed. A post that is a draft, has no flag, or was
+#      deleted again but is still in the history is refused.
+#   2. A new file in a folder below public/ must belong to a page: something in src/ has to
+#      mention that folder. Figures of a post that is not published fail this.
+# Pushing to a folder on this machine (the backup) is always allowed.
+set -euo pipefail
+
+remote=$1
+url=$2
+case "$url" in /* | file://*) exit 0 ;; esac
+
+bad=0
+refuse() {
+  echo "pre-push: $1" >&2
+  bad=1
+}
+
+# True when the front matter of file $2 in commit $1 says "draft: false".
+is_published() {
+  local text
+  text=$(git cat-file blob "$1:$2" 2>/dev/null) || return 1
+  awk 'NR == 1 { if ($0 !~ /^---[[:space:]]*$/) exit; next }
+       /^---[[:space:]]*$/ { exit }
+       /^draft[[:space:]]*:/ { flag = $0 }
+       END { exit !(flag ~ /^draft[[:space:]]*:[[:space:]]*false[[:space:]]*(#.*)?$/) }' <<<"$text"
+}
+
+while read -r _ new _ old; do
+  [[ $new =~ ^0+$ ]] && continue # deleting a branch sends nothing
+  if [[ $old =~ ^0+$ ]]; then
+    range=("$new" --not "--remotes=$remote")
+  else
+    range=("$new" "^$old")
+  fi
+  if ! objects=$(git rev-list --objects "${range[@]}" 2>/dev/null); then
+    refuse "cannot tell what is new on $remote. Run 'git fetch $remote' and try again."
+    continue
+  fi
+  declare -A seen=()
+  while read -r id path; do
+    [[ -n $path && -z ${seen[$path]:-} ]] || continue
+    case "$path" in
+      *.md | *.mdx)
+        if [[ $path != src/content/* ]]; then
+          text=$(git cat-file blob "$id" 2>/dev/null) || continue
+          [[ $text == ---* ]] || continue # no front matter: a README, not a post
+        fi
+        seen[$path]=1
+        is_published "$new" "$path" ||
+          refuse "$path is in the commits being pushed, but is not marked 'draft: false'"
+        ;;
+      public/*/*)
+        [[ $(git cat-file -t "$id") == blob ]] || continue
+        folder=${path#public}
+        folder=${folder%/*}/
+        [[ -z ${seen[$folder]:-} ]] || continue
+        seen[$folder]=1
+        git grep -qF -e "$folder" "$new" -- src ||
+          refuse "public$folder is new, but nothing in src/ uses it (figures of a draft?)"
+        ;;
+    esac
+  done <<<"$objects"
+  unset seen
+done
+
+if ((bad)); then
+  echo "pre-push: nothing was sent to $url. DEPLOY.md shows how to publish without the drafts." >&2
+fi
+exit "$bad"
